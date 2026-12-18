@@ -35,5 +35,6 @@ if p.get('seuil_f1_cv', False):
     m = TunedThresholdClassifierCV(m, scoring='f1', cv=5, random_state=42)
 
 m.fit(X, y)
+os.makedirs('models', exist_ok=True)                         # absent d'un clone neuf (ignore par Git)
 joblib.dump(m, 'models/model.pkl')                           # sortie : l'artefact modele
 print('entrainement : modele ecrit dans models/model.pkl')
