@@ -1,0 +1,10 @@
+﻿> curl -i -X POST http://127.0.0.1:8000/invocations -H "Content-Type: application/json" -d '{"dataframe_records": [{"montant": 8500, "anciennete": 3, "freq_24h": 9, "nuit": 1}]}'
+
+HTTP/1.1 200 OK
+date: Fri, 18 Dec 2026 15:51:13 GMT
+server: uvicorn
+content-length: 20
+content-type: application/json
+
+{"predictions": [1]}
+
