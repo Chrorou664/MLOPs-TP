@@ -1,0 +1,87 @@
+PS> dvc exp apply massy-dogs                    # on retient la meilleure experimentation
+Changes for experiment 'massy-dogs' have been applied to your current workspace.
+
+PS> (Get-Content params.yaml) -match 'n_estimators|max_depth'; Get-Content reports/metrics.json
+  n_estimators: 300         # nombre d'arbres
+  max_depth: 16            # profondeur maximale
+{
+  "f1": 0.8626,
+  "precision": 0.8828,
+  "recall": 0.8433
+}
+
+PS> dvc push; git add .; git commit -m 'pipeline DVC complet'; git tag v3
+Everything is up to date.
+warning: in the working copy of 'MLproject', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'donnees.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'params_defi.yaml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pipeline.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'pipeline_defi.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'requirements.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_tp1.ps1', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'run_tp1.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/corrompre.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/entrainer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/evaluer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/mesurer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/preparer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/seuil_cout.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/train.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/valider.py', LF will be replaced by CRLF the next time Git touches it
+[main 83cd14c] pipeline DVC complet
+ 15 files changed, 405 insertions(+), 6 deletions(-)
+ create mode 100644 dvc.lock
+ create mode 100644 dvc.yaml
+ create mode 100644 models/.gitignore
+ create mode 100644 rendus/tp4/etape1-gros-fichier.txt
+ create mode 100644 rendus/tp4/etape2-donnees-v1.txt
+ create mode 100644 rendus/tp4/etape3-donnees-v2.txt
+ create mode 100644 rendus/tp4/etape4-retour-arriere.txt
+ create mode 100644 rendus/tp4/etape5-pipeline-dvc-repro.txt
+ create mode 100644 rendus/tp4/etape6-cache-declenchement-cible.txt
+ create mode 100644 rendus/tp4/etape7-experimentations.txt
+
+PS> Get-FileHash data/transactions.csv -Algorithm MD5   # empreinte sur mon poste
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+MD5             21E203794A21E494F757CE4D886C6265                                       C:\Users\PC\Desktop\mlpos\tp-mlops\data\transactions.csv
+
+
+
+PS> $projet = (Get-Location).Path
+
+PS> cd $env:TEMP; git clone $projet collegue; cd collegue
+Cloning into 'collegue'...
+done.
+
+PS> Get-ChildItem data                             # le CSV n'est pas la
+
+
+    Directory: C:\Users\PC\AppData\Local\Temp\collegue\data
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----        12/18/2026   4:26 PM             29 .gitignore
+-a----        12/18/2026   4:26 PM            102 transactions.csv.dvc
+
+
+
+PS> dvc pull                                       # DVC le telecharge
+A       data\prepare\
+A       data\transactions.csv
+A       models\model.pkl
+5 files fetched and 4 files added
+
+PS> (Get-Item data/transactions.csv).Length
+86374
+
+PS> Get-FileHash data/transactions.csv -Algorithm MD5   # meme empreinte que chez vous
+
+Algorithm       Hash                                                                   Path
+---------       ----                                                                   ----
+MD5             21E203794A21E494F757CE4D886C6265                                       C:\Users\PC\AppData\Local\Temp\collegue\data\transactions.csv
+
+
+
