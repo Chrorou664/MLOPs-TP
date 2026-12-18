@@ -1,0 +1,73 @@
+PS> dvc exp run -S entrainement.max_depth=8
+Reproducing experiment 'tight-limb'
+'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Running stage 'entrainer':
+> python src/entrainer.py
+entrainement : modele ecrit dans models/model.pkl
+Updating lock file 'dvc.lock'
+
+Running stage 'evaluer':
+> python src/evaluer.py
+evaluation : {'f1': 0.8594, 'precision': 0.9016, 'recall': 0.8209}
+Updating lock file 'dvc.lock'
+
+Ran experiment(s): tight-limb
+Experiment results have been applied to your workspace.
+
+PS> dvc exp run -S entrainement.max_depth=16
+Reproducing experiment 'massy-dogs'
+'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Running stage 'entrainer':
+> python src/entrainer.py
+entrainement : modele ecrit dans models/model.pkl
+Updating lock file 'dvc.lock'
+
+Running stage 'evaluer':
+> python src/evaluer.py
+evaluation : {'f1': 0.8626, 'precision': 0.8828, 'recall': 0.8433}
+Updating lock file 'dvc.lock'
+
+Ran experiment(s): massy-dogs
+Experiment results have been applied to your workspace.
+
+PS> dvc exp run -S entrainement.n_estimators=600 -S entrainement.max_depth=20
+Reproducing experiment 'strip-wean'
+'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Running stage 'entrainer':
+> python src/entrainer.py
+entrainement : modele ecrit dans models/model.pkl
+Updating lock file 'dvc.lock'
+
+Running stage 'evaluer':
+> python src/evaluer.py
+evaluation : {'f1': 0.8593, 'precision': 0.876, 'recall': 0.8433}
+Updating lock file 'dvc.lock'
+
+Ran experiment(s): strip-wean
+Experiment results have been applied to your workspace.
+
+PS> dvc exp show --only-changed --drop 'Created|data.prepare|src.*|models.*|data.transactions.csv'   # tableau comparatif
+ ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Experiment                     f1   precision   recall   entrainement.n_estimators   entrainement.max_depth
+ ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  workspace                  0.8593       0.876   0.8433   600                         20
+  main                            -           -        -   300                         12
+  ├── 7a2fb74 [strip-wean]   0.8593       0.876   0.8433   600                         20
+  ├── d44ba44 [massy-dogs]   0.8626      0.8828   0.8433   300                         16
+  └── c96e60e [tight-limb]   0.8594      0.9016   0.8209   300                         8
+ ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+PS> dvc metrics diff HEAD                          # ecart avec le dernier commit
+Path                  Metric     HEAD    workspace    Change
+reports\metrics.json  f1         -       0.8593       -
+reports\metrics.json  precision  -       0.876        -
+reports\metrics.json  recall     -       0.8433       -
+
+PS> git log --oneline -3                           # aucun commit cree par dvc exp
+6d39d30 data: jeu de donnees v2
+6d1951a TP3 : journalisation complete, registre, alias, retour arriere et service HTTP
+93c3f65 chore: stockage distant DVC local
+

@@ -1,0 +1,37 @@
+PS> dvc add data/transactions.csv                  # sort le fichier de Git, cree le pointeur
+
+To track the changes with git, run:
+
+	git add 'data\transactions.csv.dvc'
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+
+PS> Get-Content data/transactions.csv.dvc          # contenu du pointeur
+outs:
+- md5: cf9f6f86c141e7df32c61715c493483f
+  size: 85902
+  hash: md5
+  path: transactions.csv
+
+PS> (Get-Item data/transactions.csv.dvc).Length    # sa taille en octets
+102
+
+PS> git add data/transactions.csv.dvc data/.gitignore
+
+PS> git commit -m 'data: jeu de donnees v1'
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	rendus/tp4/
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+PS> git tag v1                                     # etiquette lisible
+
+PS> dvc push                                       # envoie le contenu vers le stockage
+Everything is up to date.
+

@@ -1,0 +1,30 @@
+PS> @'
+import pandas as pd
+df = pd.read_csv('data/transactions.csv')
+gros = pd.concat([df] * 400, ignore_index=True)       # environ 2 millions de lignes
+gros.to_csv('data/gros.csv', index=False)
+'@ | python -
+
+PS> '{0:N1} Mo' -f ((Get-Item data/gros.csv).Length / 1MB)   # taille du fichier
+32.8 Mo
+
+PS> '{0:N1} Mo' -f ((Get-ChildItem .git -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)   # taille du depot avant commit
+1.6 Mo
+
+PS> git add data/gros.csv; git commit -m 'test: gros fichier'
+[main 53ae862] test: gros fichier
+ 1 file changed, 2000001 insertions(+)
+ create mode 100644 data/gros.csv
+
+PS> '{0:N1} Mo' -f ((Get-ChildItem .git -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)   # taille du depot apres commit
+14.8 Mo
+
+PS> git reset --hard HEAD~1                                  # on annule ce test
+HEAD is now at 6d1951a TP3 : journalisation complete, registre, alias, retour arriere et service HTTP
+
+PS> Test-Path data/gros.csv                                  # le reset a deja retire le fichier
+False
+
+PS> '{0:N1} Mo' -f ((Get-ChildItem .git -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)   # la taille NE redescend pas
+14.8 Mo
+

@@ -1,0 +1,36 @@
+PS> git checkout v1; dvc checkout                  # retour a la version 1
+Note: switching to 'v1'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 6d1951a TP3 : journalisation complete, registre, alias, retour arriere et service HTTP
+M       data\transactions.csv
+
+PS> Get-Content data/transactions.csv -TotalCount 2
+montant,anciennete,freq_24h,nuit,fraude
+493.42,4,3,0,0
+
+PS> git checkout main; dvc checkout                # retour a la version courante
+Previous HEAD position was 6d1951a TP3 : journalisation complete, registre, alias, retour arriere et service HTTP
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+M       data\transactions.csv
+
+PS> Get-Content data/transactions.csv -TotalCount 2
+montant,anciennete,freq_24h,nuit,fraude
+641.45,4,3,0,0
+
