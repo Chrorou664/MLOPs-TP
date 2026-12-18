@@ -6,3 +6,9 @@ __pycache__/
 mlflow.db
 mlartifacts/
 mlruns/
+
+# sorties regenerees par le pipeline
+models/
+data/prepare/
+data/transactions_corrompu.csv
+

@@ -1,0 +1,9 @@
+# environnement teste avec Python 3.14.0 (Windows 11)
+mlflow==3.18.2
+dvc==3.67.1
+scikit-learn==1.10.0
+pandas==3.1.2
+numpy==2.5.5
+joblib==1.6.0
+pyyaml==6.0.5
+matplotlib==3.11.2

@@ -1,0 +1,13 @@
+# defi 1 : meilleur F1 sous contraintes (<= 2 Mo, latence <= base / 3)
+preparation:
+  test_size: 0.25           # inchange (impose par le defi)
+  random_state: 42
+entrainement:
+  modele: logreg            # regression logistique sur log10(montant) + variables brutes
+  C: 1.0
+  seuil_f1_cv: true         # seuil de decision choisi par validation croisee sur le train
+validation:
+  seuil_f1: 0.82
+defi:
+  taille_max_mo: 2.0
+  latence_max_ms: 13.3      # latence mesuree du modele de base (39.9 ms) / 3
