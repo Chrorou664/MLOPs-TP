@@ -1,0 +1,8 @@
+# environnement Python
+.venv/
+__pycache__/
+
+# stockage local du serveur MLflow
+mlflow.db
+mlartifacts/
+mlruns/
