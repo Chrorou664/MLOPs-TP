@@ -1,0 +1,493 @@
+PS> @'
+import pandas as pd
+from flaml import AutoML
+from sklearn.model_selection import train_test_split
+df = pd.read_csv('data/transactions.csv')
+X, y = df.drop(columns='fraude'), df['fraude']
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42)
+a = AutoML(); a.fit(Xtr, ytr, task='classification', metric='f1',
+                    time_budget=60, verbose=0, log_file_name='reports/flaml.log',
+                    estimator_list=['lgbm', 'rf', 'xgboost', 'extra_tree', 'xgb_limitdepth'])
+print('modeles essayes :', a.estimator_list)          # familles explorees
+print('meilleure config :', a.best_config)
+print('temps du meilleur essai :', round(a.best_config_train_time, 2), 's')
+'@ | python -
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\sklearn\utils\parallel.py:146: UserWarning: `sklearn.utils.parallel.delayed` should be used with `sklearn.utils.parallel.Parallel` to make it possible to propagate the scikit-learn configuration of the current thread to the joblib workers.
+  warnings.warn(
+modeles essayes : ['lgbm', 'rf', 'xgboost', 'extra_tree', 'xgb_limitdepth']
+meilleure config : {'n_estimators': 85, 'max_leaves': 5, 'min_child_weight': np.float64(1.697591561550948), 'learning_rate': np.float64(0.4608613679269755), 'subsample': np.float64(0.8584238704330566), 'colsample_bylevel': np.float64(0.4758427319460623), 'colsample_bytree': np.float64(0.5233159550343146), 'reg_alpha': np.float64(0.0034865938686143324), 'reg_lambda': np.float64(1.8454834831297429)}
+temps du meilleur essai : 0.03 s
+
+PS> (Get-Content reports/flaml.log | Measure-Object -Line).Lines   # nombre d'essais journalises
+10
+
