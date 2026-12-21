@@ -1,0 +1,35 @@
+PS> git --version
+git version 2.56.1.windows.2
+
+PS> git config --global user.name 'Chrorou664'
+
+PS> git config --global user.email 'mchrorou@gmail.com'
+
+PS> git config --global init.defaultBranch main
+
+PS> git config --global core.autocrlf true
+
+PS> git config --global --list
+user.name=Chrorou664
+user.email=mchrorou@gmail.com
+init.defaultbranch=main
+core.autocrlf=true
+
+PS> New-Item -ItemType Directory atelier-git | Out-Null; cd atelier-git
+
+PS> git init
+Initialized empty Git repository in C:/Users/PC/Desktop/mlpos/tp-git/atelier-git/.git/
+
+PS> Get-ChildItem -Force | Select-Object Mode, Name
+
+Mode   Name
+----   ----
+d--h-- .git
+
+PS> git status
+On branch main
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+

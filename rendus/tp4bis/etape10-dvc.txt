@@ -1,0 +1,101 @@
+PS> dvc init
+Initialized DVC repository.
+
+You can now commit the changes to git.
+
++---------------------------------------------------------------------+
+|                                                                     |
+|        DVC has enabled anonymous aggregate usage analytics.         |
+|     Read the analytics documentation (and how to opt-out) here:     |
+|             <https://dvc.org/doc/user-guide/analytics>              |
+|                                                                     |
++---------------------------------------------------------------------+
+
+What's next?
+------------
+- Check out the documentation: <https://dvc.org/doc>
+- Get help and share ideas: <https://dvc.org/chat>
+- Star us on GitHub: <https://github.com/treeverse/dvc>
+
+PS> git status --short
+A  .dvc/.gitignore
+A  .dvc/config
+A  .dvcignore
+
+PS> git commit -qm 'chore: initialisation DVC'
+
+PS> dvc add data/transactions.csv
+
+To track the changes with git, run:
+
+	git add 'data\transactions.csv.dvc'
+
+To enable auto staging, run:
+
+	dvc config core.autostage true
+
+PS> Get-Content data/transactions.csv.dvc
+outs:
+- md5: cf9f6f86c141e7df32c61715c493483f
+  size: 85902
+  hash: md5
+  path: transactions.csv
+
+PS> git add data/transactions.csv.dvc
+
+PS> git status --short
+A  data/transactions.csv.dvc
+
+PS> git commit -qm 'data: transactions sous DVC'
+
+PS> New-Item -ItemType Directory -Force ../stockage-dvc | Out-Null
+
+PS> dvc remote add -d stockage ../stockage-dvc
+Setting 'stockage' as a default remote.
+
+PS> git commit -qam 'chore: stockage DVC'
+
+PS> dvc push
+1 file pushed
+
+PS> git push
+To ../serveur.git
+   f013616..35ece87  main -> main
+
+PS> (Get-FileHash -Algorithm MD5 data\transactions.csv).Hash
+CF9F6F86C141E7DF32C61715C493483F
+
+PS> cd ..\collegue
+
+PS> git pull -q
+
+PS> (Get-ChildItem data).Name
+transactions.csv.dvc
+
+PS> dvc pull
+A       data\transactions.csv
+1 file fetched and 1 file added
+
+PS> (Get-FileHash -Algorithm MD5 data\transactions.csv).Hash
+CF9F6F86C141E7DF32C61715C493483F
+
+PS> cd ..\atelier-git
+
+PS> git status --short
+
+PS> git log --oneline --graph --all --decorate > historique.txt
+
+PS> git bundle create ../atelier.bundle --all
+
+PS> git bundle verify ../atelier.bundle
+../atelier.bundle is okay
+The bundle contains these 6 refs:
+2af464e322116f8cee8233da3f342164fb382b07 refs/heads/essai-a
+35ece87fd6288b37aa61b1f3fa18c78b8650f3e5 refs/heads/main
+35ece87fd6288b37aa61b1f3fa18c78b8650f3e5 refs/remotes/origin/HEAD
+35ece87fd6288b37aa61b1f3fa18c78b8650f3e5 refs/remotes/origin/main
+56ca1f33d893facb02db364ee5eedcd5d0e097ee refs/tags/v1
+35ece87fd6288b37aa61b1f3fa18c78b8650f3e5 HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+

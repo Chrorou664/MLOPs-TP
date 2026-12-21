@@ -1,0 +1,51 @@
+PS> (Get-Content train.py) -replace 'MAX_DEPTH = 6 ', 'MAX_DEPTH = 10' |
+    Set-Content -Encoding ascii train.py
+
+PS> git status --short
+ M train.py
+
+PS> git diff
+diff --git a/train.py b/train.py
+index e909bc0..b948e60 100644
+--- a/train.py
++++ b/train.py
+@@ -2,7 +2,7 @@ import pandas as pd
+ from sklearn.ensemble import RandomForestClassifier
+ from sklearn.model_selection import train_test_split
+ from sklearn.metrics import f1_score
+-MAX_DEPTH = 6                                   # profondeur des arbres
++MAX_DEPTH = 10                                  # profondeur des arbres
+ df = pd.read_csv('data/transactions.csv')
+ X, y = df.drop(columns='fraude'), df['fraude']
+ Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42)
+
+PS> python train.py
+max_depth 10 | F1 = 0.8626
+
+PS> git add train.py
+
+PS> git diff
+
+PS> git diff --staged --stat
+ train.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+PS> git commit -m 'exp: profondeur 10 (F1 0.8626)'
+[main 56ca1f3] exp: profondeur 10 (F1 0.8626)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+PS> git show --stat HEAD
+commit 56ca1f33d893facb02db364ee5eedcd5d0e097ee
+Author: Chrorou664 <mchrorou@gmail.com>
+Date:   Mon Dec 21 21:38:39 2026 +0000
+
+    exp: profondeur 10 (F1 0.8626)
+
+ train.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+PS> git log --oneline
+56ca1f3 exp: profondeur 10 (F1 0.8626)
+c490ab0 feat: generation des donnees et entrainement
+d09181c docs: ajout du README
+

@@ -1,0 +1,84 @@
+PS> git switch -c essai-a
+Switched to a new branch 'essai-a'
+
+PS> (Get-Content train.py) -replace 'MAX_DEPTH = 14', 'MAX_DEPTH = 8 ' |
+    Set-Content -Encoding ascii train.py
+
+PS> git commit -qam 'exp: profondeur 8'
+
+PS> git switch main
+Switched to branch 'main'
+
+PS> (Get-Content train.py) -replace 'MAX_DEPTH = 14', 'MAX_DEPTH = 12' |
+    Set-Content -Encoding ascii train.py
+
+PS> git commit -qam 'exp: profondeur 12'
+
+PS> git log --oneline --graph --all --decorate
+* 2af464e (essai-a) exp: profondeur 8
+| * 780a379 (HEAD -> main) exp: profondeur 12
+|/  
+* 28cd294 exp: profondeur 14 (F1 0.8593)
+* 25f3b72 Revert "exp: profondeur 10 (F1 0.8626)"
+* 56ca1f3 (tag: v1) exp: profondeur 10 (F1 0.8626)
+* c490ab0 feat: generation des donnees et entrainement
+* d09181c docs: ajout du README
+
+PS> git merge essai-a
+Auto-merging train.py
+CONFLICT (content): Merge conflict in train.py
+Automatic merge failed; fix conflicts and then commit the result.
+
+PS> git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   train.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+PS> Get-Content train.py | Select-Object -First 12      # les deux versions entre les marqueurs
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import f1_score
+<<<<<<< HEAD
+MAX_DEPTH = 12                                  # profondeur des arbres
+=======
+MAX_DEPTH = 8                                   # profondeur des arbres
+>>>>>>> essai-a
+df = pd.read_csv('data/transactions.csv')
+X, y = df.drop(columns='fraude'), df['fraude']
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42)
+
+PS> (Get-Content train.py) -notmatch '^(<<<<<<<|=======|>>>>>>>)|^MAX_DEPTH = 8 ' |
+    Set-Content -Encoding ascii train.py            # on garde la profondeur 12
+
+PS> (Select-String '<<<<<<<' train.py).Count
+0
+
+PS> Select-String '^MAX_DEPTH' train.py
+
+train.py:5:MAX_DEPTH = 12                                  # profondeur des arbres
+
+PS> git add train.py
+
+PS> git commit --no-edit
+[main 5d193c9] Merge branch 'essai-a'
+
+PS> git log --oneline --graph --all --decorate
+*   5d193c9 (HEAD -> main) Merge branch 'essai-a'
+|\  
+| * 2af464e (essai-a) exp: profondeur 8
+* | 780a379 exp: profondeur 12
+|/  
+* 28cd294 exp: profondeur 14 (F1 0.8593)
+* 25f3b72 Revert "exp: profondeur 10 (F1 0.8626)"
+* 56ca1f3 (tag: v1) exp: profondeur 10 (F1 0.8626)
+* c490ab0 feat: generation des donnees et entrainement
+* d09181c docs: ajout du README
+

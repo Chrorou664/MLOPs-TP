@@ -1,0 +1,46 @@
+PS> git branch
+* main
+
+PS> git switch -c essai-profondeur-14
+Switched to a new branch 'essai-profondeur-14'
+
+PS> (Get-Content train.py) -replace 'MAX_DEPTH = 6 ', 'MAX_DEPTH = 14' |
+    Set-Content -Encoding ascii train.py
+
+PS> python train.py
+max_depth 14 | F1 = 0.8593
+
+PS> git commit -am 'exp: profondeur 14 (F1 0.8593)'
+[essai-profondeur-14 28cd294] exp: profondeur 14 (F1 0.8593)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+PS> git log --oneline --graph --all --decorate
+* 28cd294 (HEAD -> essai-profondeur-14) exp: profondeur 14 (F1 0.8593)
+* 25f3b72 (main) Revert "exp: profondeur 10 (F1 0.8626)"
+* 56ca1f3 (tag: v1) exp: profondeur 10 (F1 0.8626)
+* c490ab0 feat: generation des donnees et entrainement
+* d09181c docs: ajout du README
+
+PS> git switch main
+Switched to branch 'main'
+
+PS> Select-String '^MAX_DEPTH' train.py
+
+train.py:5:MAX_DEPTH = 6                                   # profondeur des arbres
+
+PS> git merge essai-profondeur-14
+Updating 25f3b72..28cd294
+Fast-forward
+ train.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+PS> git log --oneline --graph --all --decorate
+* 28cd294 (HEAD -> main, essai-profondeur-14) exp: profondeur 14 (F1 0.8593)
+* 25f3b72 Revert "exp: profondeur 10 (F1 0.8626)"
+* 56ca1f3 (tag: v1) exp: profondeur 10 (F1 0.8626)
+* c490ab0 feat: generation des donnees et entrainement
+* d09181c docs: ajout du README
+
+PS> git branch -d essai-profondeur-14
+Deleted branch essai-profondeur-14 (was 28cd294).
+

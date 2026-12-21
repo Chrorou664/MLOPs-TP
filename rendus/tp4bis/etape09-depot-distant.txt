@@ -1,0 +1,71 @@
+PS> git init --bare ../serveur.git
+Initialized empty Git repository in C:/Users/PC/Desktop/mlpos/tp-git/serveur.git/
+
+PS> git remote add origin ../serveur.git
+
+PS> git remote -v
+origin	../serveur.git (fetch)
+origin	../serveur.git (push)
+
+PS> git push -u origin main --tags
+To ../serveur.git
+ * [new branch]      main -> main
+ * [new tag]         v1 -> v1
+branch 'main' set up to track 'origin/main'.
+
+PS> cd ..
+
+PS> git clone serveur.git collegue
+Cloning into 'collegue'...
+done.
+
+PS> (Get-ChildItem collegue).Name
+.gitignore
+donnees.py
+README.md
+train.py
+
+PS> cd collegue
+
+PS> git log --oneline -3
+5d193c9 Merge branch 'essai-a'
+780a379 exp: profondeur 12
+2af464e exp: profondeur 8
+
+PS> Add-Content README.md 'Auteurs : Mohamed Chrorou et son collegue.'
+
+PS> git commit -qam 'docs: auteurs'
+
+PS> git push
+To C:/Users/PC/Desktop/mlpos/tp-git/serveur.git
+   5d193c9..f013616  main -> main
+
+PS> cd ..\atelier-git
+
+PS> git status | Select-Object -First 2
+On branch main
+Your branch is up to date with 'origin/main'.
+
+PS> git fetch
+From ../serveur
+   5d193c9..f013616  main       -> origin/main
+
+PS> git status | Select-Object -First 3
+On branch main
+Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+PS> git pull
+Updating 5d193c9..f013616
+Fast-forward
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+PS> git log --oneline -3
+f013616 docs: auteurs
+5d193c9 Merge branch 'essai-a'
+780a379 exp: profondeur 12
+
+PS> Get-Content README.md -Tail 1
+Auteurs : Mohamed Chrorou et son collegue.
+

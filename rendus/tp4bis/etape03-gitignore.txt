@@ -1,0 +1,84 @@
+PS> @'
+import os, numpy as np, pandas as pd
+rng = np.random.default_rng(7)
+n = 5000
+montant = np.round(rng.lognormal(6.2, 1.1, n), 2)
+anciennete = rng.integers(0, 120, n)
+freq = rng.poisson(3, n) + 1
+nuit = rng.binomial(1, 0.18, n)
+score = 2.2*(np.log10(montant)-3.0) - anciennete/60 + (freq-3)/3 + nuit*1.2
+fraude = ((score + rng.normal(0, 0.35, n)) > 0.6).astype(int)
+os.makedirs('data', exist_ok=True)
+pd.DataFrame({'montant': montant, 'anciennete': anciennete, 'freq_24h': freq,
+              'nuit': nuit, 'fraude': fraude}).to_csv('data/transactions.csv', index=False)
+print('data/transactions.csv :', n, 'lignes,', fraude.sum(), 'fraudes')
+'@ | Set-Content -Encoding ascii donnees.py
+
+PS> @'
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import f1_score
+MAX_DEPTH = 6                                   # profondeur des arbres
+df = pd.read_csv('data/transactions.csv')
+X, y = df.drop(columns='fraude'), df['fraude']
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=42)
+m = RandomForestClassifier(n_estimators=100, max_depth=MAX_DEPTH,
+                           random_state=42).fit(Xtr, ytr)
+print('max_depth', MAX_DEPTH, '| F1 =', round(f1_score(yte, m.predict(Xte)), 4))
+'@ | Set-Content -Encoding ascii train.py
+
+PS> python donnees.py
+data/transactions.csv : 5000 lignes, 568 fraudes
+
+PS> python train.py
+max_depth 6 | F1 = 0.8306
+
+PS> git status
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	data/
+	donnees.py
+	train.py
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+PS> @'
+data/*.csv
+*.pkl
+.venv/
+__pycache__/
+mlruns/
+mlflow.db
+'@ | Set-Content -Encoding ascii .gitignore
+
+PS> git status
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.gitignore
+	donnees.py
+	train.py
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+PS> git add .gitignore donnees.py train.py
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'donnees.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'train.py', LF will be replaced by CRLF the next time Git touches it
+
+PS> git commit -m 'feat: generation des donnees et entrainement'
+[main c490ab0] feat: generation des donnees et entrainement
+ 3 files changed, 30 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 donnees.py
+ create mode 100644 train.py
+
+PS> git log --oneline
+c490ab0 feat: generation des donnees et entrainement
+d09181c docs: ajout du README
+
+PS> git check-ignore -v data/transactions.csv
+.gitignore:1:data/*.csv	data/transactions.csv
+

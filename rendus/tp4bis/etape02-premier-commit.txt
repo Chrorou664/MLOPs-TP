@@ -1,0 +1,43 @@
+PS> @'
+# Atelier Git
+Projet d'entrainement : detection de fraude.
+'@ | Set-Content -Encoding ascii README.md
+
+PS> git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	README.md
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+PS> git add README.md
+warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it
+
+PS> git status
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+	new file:   README.md
+
+PS> git commit -m 'docs: ajout du README'
+[main (root-commit) d09181c] docs: ajout du README
+ 1 file changed, 2 insertions(+)
+ create mode 100644 README.md
+
+PS> git log
+commit d09181c149eefd0ce52b57d895704f38945ea460
+Author: Chrorou664 <mchrorou@gmail.com>
+Date:   Mon Dec 21 21:38:33 2026 +0000
+
+    docs: ajout du README
+
+PS> git log --oneline
+d09181c docs: ajout du README
+
