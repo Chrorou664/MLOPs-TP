@@ -1,0 +1,29 @@
+PS> (Get-Content api\main.py) -replace 'VERSION = "2.1"', 'VERSION = "1.0"' `
+    -replace 'modele.pkl', 'model.pkl' |
+    Set-Content -Encoding ascii api\main.py
+
+PS> Select-String -Path api\main.py -Pattern "^VERSION|joblib.load"
+
+api\main.py:7:VERSION = "1.0"                                      # version du service
+api\main.py:9:modele = joblib.load("models/model.pkl")             # charge une seule fois, au demarrage
+
+PS> kubectl delete -f k8s/
+deployment.apps "fraude-api" deleted from default namespace
+service "fraude-api" deleted from default namespace
+
+PS> kind delete cluster --name tp-mlops
+Deleting cluster "tp-mlops" ...
+Deleted nodes: ["tp-mlops-control-plane"]
+
+PS> docker rmi fraude-api:2.0 fraude-api:2.1
+Untagged: fraude-api:2.0
+Deleted: sha256:92767d0c44b22532972ff9bbde81c85c51c515bd87052670a6c89a82a1cad40e
+Untagged: fraude-api:2.1
+Deleted: sha256:db301a6a639f2b14184b3b1cc25195581d6b6ee17887b50e22e7f216a73d9160
+
+PS> Remove-Item fraude-api-1.0.tar
+
+PS> docker images fraude-api
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+fraude-api:1.0   a0ec3bbdd40e        699MB          158MB
+

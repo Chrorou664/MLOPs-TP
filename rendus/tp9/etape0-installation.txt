@@ -1,0 +1,13 @@
+PS> docker --version
+Docker version 29.9.3, build 5457199
+
+PS> docker info --format "{{.ServerVersion}} {{.OSType}}/{{.Architecture}}"
+29.9.3 linux/x86_64
+
+PS> kubectl version --client
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+
+PS> kind version
+kind v0.33.0 go1.26.7 windows/amd64
+

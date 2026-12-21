@@ -1,0 +1,20 @@
+PS> kubectl delete pod fraude-api-7b597b698c-7fphg
+pod "fraude-api-7b597b698c-7fphg" deleted from default namespace
+
+PS> kubectl get pods
+NAME                          READY   STATUS    RESTARTS   AGE
+fraude-api-7b597b698c-lp929   1/1     Running   0          27s
+fraude-api-7b597b698c-q544j   1/1     Running   0          78s
+fraude-api-7b597b698c-x6kg6   1/1     Running   0          78s
+fraude-api-7b597b698c-xnvgg   0/1     Running   0          6s
+
+PS> kubectl get pods    # quelques secondes plus tard
+NAME                          READY   STATUS    RESTARTS   AGE
+fraude-api-7b597b698c-lp929   1/1     Running   0          32s
+fraude-api-7b597b698c-q544j   1/1     Running   0          83s
+fraude-api-7b597b698c-x6kg6   1/1     Running   0          83s
+fraude-api-7b597b698c-xnvgg   1/1     Running   0          11s
+
+PS> kubectl scale deployment fraude-api --replicas=2
+deployment.apps/fraude-api scaled
+

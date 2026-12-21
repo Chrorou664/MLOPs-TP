@@ -1,0 +1,32 @@
+PS> kind create cluster --name tp-mlops
+Creating cluster "tp-mlops" ...
+ • Ensuring node image (kindest/node:v1.37.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.37.0) 🖼️
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+Set kubectl context to "kind-tp-mlops"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-tp-mlops
+
+Have a nice day! 👋
+
+PS> kubectl get nodes
+NAME                     STATUS     ROLES           AGE   VERSION
+tp-mlops-control-plane   NotReady   control-plane   10s   v1.37.0
+
+PS> kubectl get nodes
+NAME                     STATUS   ROLES           AGE     VERSION
+tp-mlops-control-plane   Ready    control-plane   6m32s   v1.37.0
+
+PS> kind load docker-image fraude-api:1.0 --name tp-mlops
+Image: "fraude-api:1.0" with ID "sha256:a0ec3bbdd40e2600d35e81ca0e68492c23f26646bd99a9c7e45ccdb00d78d4cf" not yet present on node "tp-mlops-control-plane", loading...
+

@@ -1,0 +1,44 @@
+PS> python --version
+Python 3.14.0
+
+PS> docker run --rm python:3.12-slim python --version
+Unable to find image 'python:3.12-slim' locally
+3.12-slim: Pulling from library/python
+7e491ac8ab84: Pulling fs layer
+95e67d9a68c4: Pulling fs layer
+00bfd61f23e6: Pulling fs layer
+a60f705b6f2b: Pulling fs layer
+c5129b17a259: Download complete
+7e491ac8ab84: Download complete
+a60f705b6f2b: Download complete
+1e126481ce9f: Download complete
+00bfd61f23e6: Download complete
+95e67d9a68c4: Download complete
+95e67d9a68c4: Pull complete
+a60f705b6f2b: Pull complete
+7e491ac8ab84: Pull complete
+00bfd61f23e6: Pull complete
+Digest: sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+Status: Downloaded newer image for python:3.12-slim
+Python 3.12.16
+
+PS> docker run --rm python:3.12-slim python -c "print('Bonjour depuis un conteneur')"
+Bonjour depuis un conteneur
+
+PS> docker run --name essai python:3.12-slim python --version
+Python 3.12.16
+
+PS> docker ps --filter name=essai
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+
+PS> docker ps -a --filter name=essai
+CONTAINER ID   IMAGE              COMMAND              CREATED        STATUS                              PORTS     NAMES
+a729baf2c24b   python:3.12-slim   "python --version"   1 second ago   Exited (0) Less than a second ago             essai
+
+PS> docker rm essai
+essai
+
+PS> docker images python
+IMAGE              ID             DISK USAGE   CONTENT SIZE   EXTRA
+python:3.12-slim   d348349087e7        180MB         45.5MB
+

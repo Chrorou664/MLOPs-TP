@@ -11,3 +11,7 @@ mlruns/
 # (models/model.pkl et data/prepare sont desormais des sorties DVC : dvc.yaml)
 data/transactions_corrompu.csv
 
+
+# copies du modele DVC (Copy-Item models\model.pkl <dossier>\models)
+fraude-api/models/
+tp10-api/models/

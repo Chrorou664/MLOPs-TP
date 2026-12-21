@@ -1,0 +1,81 @@
+PS> (Get-Content api\main.py) -replace 'VERSION = "2.0"', 'VERSION = "2.1"' `
+    -replace 'model.pkl', 'modele.pkl' |
+    Set-Content -Encoding ascii api\main.py
+
+PS> docker build -q -t fraude-api:2.1 .
+sha256:db301a6a639f2b14184b3b1cc25195581d6b6ee17887b50e22e7f216a73d9160
+
+PS> kind load docker-image fraude-api:2.1 --name tp-mlops
+Image: "fraude-api:2.1" with ID "sha256:db301a6a639f2b14184b3b1cc25195581d6b6ee17887b50e22e7f216a73d9160" not yet present on node "tp-mlops-control-plane", loading...
+
+PS> kubectl set image deployment/fraude-api api=fraude-api:2.1
+deployment.apps/fraude-api image updated
+
+PS> kubectl rollout status deployment/fraude-api --timeout=25s
+Waiting for deployment "fraude-api" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+
+PS> kubectl get pods
+NAME                          READY   STATUS    RESTARTS      AGE
+client                        1/1     Running   0             32s
+fraude-api-5646748c6d-bvvzq   1/1     Running   0             88s
+fraude-api-5646748c6d-ndlf8   1/1     Running   0             77s
+fraude-api-5d84bf5589-4fmdb   0/1     Error     2 (21s ago)   25s
+
+PS> kubectl logs fraude-api-5d84bf5589-4fmdb | Select-Object -Last 4
+  File "/usr/local/lib/python3.12/site-packages/joblib/numpy_pickle.py", line 741, in load
+    with open(filename, "rb") as f:
+         ^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'models/modele.pkl'
+
+PS> kubectl rollout undo deployment/fraude-api
+Warning: resource deployments/fraude-api was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/fraude-api rolled back
+
+PS> kubectl rollout status deployment/fraude-api
+deployment "fraude-api" successfully rolled out
+
+PS> kubectl get pods
+NAME                          READY   STATUS        RESTARTS      AGE
+client                        1/1     Running       0             32s
+fraude-api-5646748c6d-bvvzq   1/1     Running       0             88s
+fraude-api-5646748c6d-ndlf8   1/1     Running       0             77s
+fraude-api-5d84bf5589-4fmdb   0/1     Terminating   2 (21s ago)   25s
+
+PS> kubectl rollout history deployment/fraude-api
+deployment.apps/fraude-api
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+
+Terminal 1, pendant ce temps :
+PS> kubectl run client --rm -i --restart=Never --image=fraude-api:1.0 -- python api/client.py 50
+If you don't see a command prompt, try pressing enter.
+22:12:47 {'v2.0': 31} pods: 2 erreurs: 0
+22:12:49 {'v2.0': 32} pods: 2 erreurs: 0
+22:12:51 {'v2.0': 32} pods: 2 erreurs: 0
+22:12:53 {'v2.0': 32} pods: 2 erreurs: 0
+22:12:55 {'v2.0': 32} pods: 2 erreurs: 0
+22:12:57 {'v2.0': 32} pods: 2 erreurs: 0
+22:12:59 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:01 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:03 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:05 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:07 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:09 {'v2.0': 31} pods: 2 erreurs: 0
+22:13:11 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:13 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:15 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:17 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:19 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:21 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:23 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:25 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:28 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:30 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:32 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:34 {'v2.0': 32} pods: 2 erreurs: 0
+22:13:36 {'v2.0': 32} pods: 2 erreurs: 0
+reponses par pod : {'fraude-api-5646748c6d-ndlf8': 395, 'fraude-api-5646748c6d-bvvzq': 403}
+pod "client" deleted from default namespace

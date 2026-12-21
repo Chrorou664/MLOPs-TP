@@ -1,0 +1,27 @@
+PS> docker run -d --name fraude -p 8000:8000 fraude-api:1.0
+8f9a0018da19bb82de1f4b8d0a79a4592bc05949f31122c4a90c72f09ac2dff9
+
+PS> docker ps --filter name=fraude
+CONTAINER ID   IMAGE            COMMAND                  CREATED         STATUS         PORTS                                         NAMES
+8f9a0018da19   fraude-api:1.0   "uvicorn api.main:ap…"   5 seconds ago   Up 4 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   fraude
+
+PS> Invoke-RestMethod http://localhost:8000/health
+
+statut version hote
+------ ------- ----
+ok     1.0     8f9a0018da19
+
+PS> $corps = '{"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}'
+
+PS> Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict `
+    -ContentType "application/json" -Body $corps
+
+fraude probabilite version hote
+------ ----------- ------- ----
+  True      0.8899 1.0     8f9a0018da19
+
+PS> try { Invoke-RestMethod -Method Post -Uri http://localhost:8000/predict `
+        -ContentType "application/json" -Body '{"montant": 1800, "anciennete": 30, "freq_24h": 4}' }
+catch { $_.Exception.Response.StatusCode.value__ }
+422
+
