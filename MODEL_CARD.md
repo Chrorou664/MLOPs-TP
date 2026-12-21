@@ -23,4 +23,4 @@ Logistique + log(montant) : F1 0.8593. EBM : F1 0.8538.
 - La loi des montants a deja change entre v1 et v2 des donnees (+30 %) : reentrainer apres chaque collecte.
 - Clients recents (anciennete faible) davantage signales a tort : a suivre par groupe reel.
 ## Revue
-Auteur : Chrorou Mohamed - revue prevue dans 6 mois (juin 2027).
+Auteur : Mohamed Chrorou - revue prevue dans 6 mois (juin 2027).
