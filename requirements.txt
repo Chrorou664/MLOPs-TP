@@ -10,3 +10,5 @@ matplotlib==3.11.2
 flaml==2.8.0
 lightgbm==4.7.0
 xgboost==2.1.4
+h2o==3.46.0.12
+requests==2.34.2

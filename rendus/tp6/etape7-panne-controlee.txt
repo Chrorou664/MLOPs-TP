@@ -1,0 +1,27 @@
+PS> # H2O redemarre (terminal 1), le point de terminaison 8100 tourne toujours
+
+PS> python src/client.py 8100
+reponse : 400 {'error_code': 'BAD_REQUEST', 'message': 'Encountered an unexpected error while evaluating the model. Verify that the serialized input Dataframe is compatible with the model for inference.', 'sqlstate': 'KAM00', 'error_class': 'INVALID_PARAMETER_VALUE', 'stack_trace': 'Traceback (most recent call last):\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\mlflow\\pyfunc\\scoring_server\\__init__.py", line 348, in invocations\n    raw_predictions = model.predict(data, params=params)\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\mlflow\\pyfunc\\__init__.py", line 852, in predict\n    return self._predict(data, params)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\mlflow\\pyfunc\\__init__.py", line 902, in _predict\n    return self._predict_fn(data, params=params)\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\mlflow\\h2o\\__init__.py", line 329, in predict\n    predicted = self.h2o_model.predict(h2o.H2OFrame(dataframe)).as_data_frame()\n                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\h2o\\model\\model_base.py", line 358, in predict\n    j = H2OJob(h2o.api("POST /4/Predictions/models/%s/frames/%s" % (self.model_id, test_data.frame_id), data = {\'custom_metric_func\': custom_metric_func}),\n               ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\h2o\\h2o.py", line 161, in api\n    return h2oconn.request(endpoint, data=data, json=json, filename=filename, save_to=save_to)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\h2o\\backend\\connection.py", line 499, in request\n    return self._process_response(resp, save_to)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File "C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops\\.venv\\Lib\\site-packages\\h2o\\backend\\connection.py", line 853, in _process_response\n    raise H2OResponseError(data)\nh2o.exceptions.H2OResponseError: Server error water.exceptions.H2OKeyNotFoundArgumentException:\n  Error: Object \'StackedEnsemble_AllModels_1_AutoML_1_20261221_224228\' not found in function: predict for argument: model\n  Request: POST /4/Predictions/models/StackedEnsemble_AllModels_1_AutoML_1_20261221_224228/frames/Key_Frame__upload_8dca4f75d2b3b2f5b64c33e355234977.hex\n\n'}
+mediane 31.0 ms
+p95     47.3 ms
+
+PS> python -c "import requests; r = requests.post('http://127.0.0.1:8100/invocations', json={'dataframe_records': [{'montant': 8500.0, 'anciennete': 3, 'freq_24h': 9, 'nuit': 1}]}); print(r.status_code, r.json()['stack_trace'][-420:])"
+400 ocess_response
+    raise H2OResponseError(data)
+h2o.exceptions.H2OResponseError: Server error water.exceptions.H2OKeyNotFoundArgumentException:
+  Error: Object 'StackedEnsemble_AllModels_1_AutoML_1_20261221_224228' not found in function: predict for argument: model
+  Request: POST /4/Predictions/models/StackedEnsemble_AllModels_1_AutoML_1_20261221_224228/frames/Key_Frame__upload_899e7ae335a707c8d64ad652f422469c.hex
+
+PS> # mlflow models serve relance (terminal 3) : le modele est recharge dans le nouveau serveur H2O
+
+PS> python src/client.py 8100
+reponse : 200 {'predictions': [{'predict': 1, 'p0': 1.2088511188834694e-05, 'p1': 0.9999879114888112}]}
+mediane 44.5 ms
+p95     257.8 ms
+
+PS> # H2O arrete (terminal 1)
+
+PS> python src/client.py 8101
+reponse : 200 {'predictions': [1]}
+mediane 4.4 ms
+p95     6.1 ms

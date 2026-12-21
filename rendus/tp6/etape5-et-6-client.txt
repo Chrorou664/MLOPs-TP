@@ -1,0 +1,63 @@
+PS> @'
+import sys, time, statistics, requests
+PORT = sys.argv[1] if len(sys.argv) > 1 else '8100'   # 8100 : H2O, 8101 : FLAML
+URL = f'http://127.0.0.1:{PORT}/invocations'
+CORPS = {'dataframe_records': [{'montant': 8500.0, 'anciennete': 3,
+                                'freq_24h': 9, 'nuit': 1}]}
+r = requests.post(URL, json=CORPS, timeout=10)
+print('reponse :', r.status_code, r.json())
+lat = []
+for _ in range(50):                            # 50 appels pour mesurer
+    t = time.perf_counter()
+    requests.post(URL, json=CORPS, timeout=10)
+    lat.append((time.perf_counter() - t) * 1000)
+lat.sort()
+print('mediane', round(statistics.median(lat), 1), 'ms')
+print('p95    ', round(lat[int(0.95 * len(lat))], 1), 'ms')
+'@ | Set-Content -Encoding ascii src/client.py
+
+PS> python src/client.py 8100
+reponse : 200 {'predictions': [{'predict': 1, 'p0': 1.2088511188834694e-05, 'p1': 0.9999879114888112}]}
+mediane 41.1 ms
+p95     52.4 ms
+
+PS> python src/client.py 8100
+reponse : 200 {'predictions': [{'predict': 1, 'p0': 1.2088511188834694e-05, 'p1': 0.9999879114888112}]}
+mediane 45.0 ms
+p95     53.4 ms
+
+PS> python src/client.py 8100
+reponse : 200 {'predictions': [{'predict': 1, 'p0': 1.2088511188834694e-05, 'p1': 0.9999879114888112}]}
+mediane 45.6 ms
+p95     52.5 ms
+
+PS> python src/client.py 8101
+reponse : 200 {'predictions': [1]}
+mediane 5.0 ms
+p95     6.4 ms
+
+PS> python src/client.py 8101
+reponse : 200 {'predictions': [1]}
+mediane 4.3 ms
+p95     5.4 ms
+
+PS> python src/client.py 8101
+reponse : 200 {'predictions': [1]}
+mediane 4.4 ms
+p95     5.5 ms
+
+PS> python src/client.py 8102                  # modele du TP 3 (fraude@production), pour le tableau
+reponse : 200 {'predictions': [1]}
+mediane 25.1 ms
+p95     47.4 ms
+
+PS> python src/client.py 8102                  # modele du TP 3 (fraude@production), pour le tableau
+reponse : 200 {'predictions': [1]}
+mediane 39.2 ms
+p95     47.9 ms
+
+PS> python src/client.py 8102                  # modele du TP 3 (fraude@production), pour le tableau
+reponse : 200 {'predictions': [1]}
+mediane 39.3 ms
+p95     47.9 ms
+
