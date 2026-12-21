@@ -1,0 +1,9 @@
+PS> python tests/charge.py http://localhost:8000/v1/predict 5 1    # localhost : IPv6 essaye en premier
+5 requetes, 1 clients : 0 req/s, mediane 2057.3 ms, p95 2102.3 ms
+
+PS> python tests/charge.py http://127.0.0.1:8000/v1/predict 200 1
+200 requetes, 1 clients : 53 req/s, mediane 14.2 ms, p95 35.4 ms
+
+PS> python tests/charge.py http://127.0.0.1:8001/v1/predict 200 1
+200 requetes, 1 clients : 14 req/s, mediane 68.3 ms, p95 89.9 ms
+

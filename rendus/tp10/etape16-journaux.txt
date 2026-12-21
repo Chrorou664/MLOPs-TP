@@ -1,0 +1,73 @@
+PS> # terminal 1 : journal du brouillon (extrait)
+
+2026-12-21 22:21:56,037 INFO cle=admin donnees={'montant': -5000, 'anciennete': 30, 'freq_24h': 4, 'nuit': 1}
+INFO:     127.0.0.1:61890 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:21:56,075 INFO cle=admin donnees={'montant': 1800, 'anciennete': 30, 'freq_24h': 4, 'nuit': 7}
+INFO:     127.0.0.1:61891 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:21:56,106 INFO cle=admin donnees={'montant': 1e+300, 'anciennete': 30, 'freq_24h': 4, 'nuit': 1}
+INFO:     127.0.0.1:61892 - "POST /v1/predict HTTP/1.1" 500 Internal Server Error
+2026-12-21 22:21:56,153 INFO cle=admin donnees={'montant': 1800, 'anciennete': 30, 'freq_24h': 4, 'nuit': 1, 'role': 'admin'}
+INFO:     127.0.0.1:61893 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:21:56,184 INFO cle=admin donnees={'montant': 'abc', 'anciennete': 30, 'freq_24h': 4, 'nuit': 1}
+INFO:     127.0.0.1:61894 - "POST /v1/predict HTTP/1.1" 500 Internal Server Error
+2026-12-21 22:21:56,193 INFO cle=admin donnees={'montant': 1800, 'anciennete': 30, 'freq_24h': 4}
+INFO:     127.0.0.1:61895 - "POST /v1/predict HTTP/1.1" 500 Internal Server Error
+2026-12-21 22:21:56,591 INFO cle=admin donnees={'montant': 'abc', 'anciennete': 30, 'freq_24h': 4, 'nuit': 1}
+INFO:     127.0.0.1:61904 - "POST /v1/predict HTTP/1.1" 500 Internal Server Error
+PS> # terminal 2 : journal de la version securisee (extrait)
+
+INFO:     Loading environment from '.env'
+INFO:     Started server process [9000]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on https://127.0.0.1:8443 (Press CTRL+C to quit)
+INFO:     127.0.0.1:61836 - "GET /health HTTP/1.1" 200 OK
+2026-12-21 22:21:45,077 INFO prediction id=f10aaa17 version=1.0.0 proba=0.8899 duree_ms=32.2
+INFO:     127.0.0.1:61839 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:21:53,877 INFO prediction id=ffc1fa6a version=1.0.0 proba=0.8899 duree_ms=11.1
+INFO:     127.0.0.1:61860 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61875 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61876 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61877 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61878 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61879 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61880 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61881 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61882 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61883 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61884 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61885 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61886 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61887 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61888 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61897 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:61898 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:61899 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:61900 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:61901 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:61902 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:61906 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+2026-12-21 22:22:01,922 INFO prediction id=ae1b6b4a version=1.0.0 proba=0.8899 duree_ms=10.8
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:22:01,936 INFO prediction id=671ee47f version=1.0.0 proba=0.8899 duree_ms=11.4
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:22:01,952 INFO prediction id=0a1451dc version=1.0.0 proba=0.8899 duree_ms=13.6
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:22:01,966 INFO prediction id=1377b447 version=1.0.0 proba=0.8899 duree_ms=10.9
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 200 OK
+2026-12-21 22:22:01,979 INFO prediction id=a75a5e17 version=1.0.0 proba=0.8899 duree_ms=11.3
+...
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:61917 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:61919 - "POST /v1/predict HTTP/1.1" 429 Too Many Requests
+
+PS> # nombre de reponses par code dans le journal de la version securisee
+
+200 OK : 54
+401 Unauthorized : 14
+422 Unprocessable Content : 7
+429 Too Many Requests : 50

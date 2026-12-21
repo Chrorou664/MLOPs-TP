@@ -1,0 +1,87 @@
+PS> curl.exe -sv http://localhost:8000/health
+* !!! WARNING !!!
+* This is a debug build of libcurl, do not use in production.
+* Host localhost:8000 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8000...
+* connect to ::1 port 8000 from :: port 53674 failed: Connection refused
+*   Trying 127.0.0.1:8000...
+* Established connection to localhost (127.0.0.1 port 8000) from 127.0.0.1 port 53675
+* using HTTP/1.x
+* sending last upload chunk of 84 bytes
+* Curl_xfer_send(len=84, eos=1) -> 0, 84
+> GET /health HTTP/1.1
+
+> Host: localhost:8000
+
+> User-Agent: curl/8.23.0
+
+> Accept: */*
+
+>
+
+* Request completely sent off
+< HTTP/1.1 200 OK
+
+< date: Mon, 21 Dec 2026 22:17:38 GMT
+
+< server: uvicorn
+
+< content-length: 36
+
+< content-type: application/json
+
+<
+
+{ [36 bytes data]
+* Connection #0 to host localhost:8000 left intact
+{"statut":"ok","modele_charge":true}
+
+PS> python appel.py GET http://localhost:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+PS> python appel.py GET http://localhost:8000/v1/model-info
+200 OK
+{"version_modele":"1.0.0","variables":["montant","anciennete","freq_24h","nuit"]}
+
+PS> python appel.py POST http://localhost:8000/v1/predict
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"d1583ab9"}
+
+PS> python appel.py POST http://localhost:8000/v1/predict montant=-5
+422 Unprocessable Content
+{"detail":[{"type":"greater_than","loc":["body","montant"],"msg":"Input should be greater than 0","input":-5,"ctx":{"gt":0.0}}]}
+
+PS> python appel.py POST http://localhost:8000/v1/predict pays=MA
+422 Unprocessable Content
+{"detail":[{"type":"extra_forbidden","loc":["body","pays"],"msg":"Extra inputs are not permitted","input":"MA"}]}
+
+PS> python appel.py GET http://localhost:8000/v1/predict
+405 Method Not Allowed
+{"detail":"Method Not Allowed"}
+
+PS> python appel.py POST http://localhost:8000/predict
+404 Not Found
+{"detail":"Not Found"}
+
+PS> # terminal 1 : uvicorn api.main:app --port 8000
+
+INFO:     Started server process [26920]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53675 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53678 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53682 - "GET /v1/model-info HTTP/1.1" 200 OK
+2026-12-21 22:17:45,865 INFO prediction id=d1583ab9 version=1.0.0 proba=0.8899 duree_ms=35.1
+INFO:     127.0.0.1:53686 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53690 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:53693 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:53697 - "GET /v1/predict HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:53701 - "POST /predict HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60294 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60294 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60294 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+

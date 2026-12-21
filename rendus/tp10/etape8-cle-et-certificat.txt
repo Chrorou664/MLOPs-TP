@@ -1,0 +1,24 @@
+PS> python -c "import secrets; open('.env', 'w').write('API_KEY=' + secrets.token_urlsafe(32))"
+
+PS> New-Item -ItemType Directory -Force certs | Out-Null
+
+PS> python -m trustme -d certs
+Generated a certificate for 'localhost', '127.0.0.1', '::1'
+Configure your server to use the following files:
+  cert=certs\server.pem
+  key=certs\server.key
+Configure your client to use the following files:
+  cert=certs\client.pem
+
+PS> python appel.py GET https://localhost:8443/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+PS> python appel.py POST https://localhost:8443/v1/predict --cle $CLE
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"f10aaa17"}
+
+PS> python appel.py POST http://localhost:8001/v1/predict --cle admin
+200 OK
+{"fraude":true,"probabilite":0.8899}
+

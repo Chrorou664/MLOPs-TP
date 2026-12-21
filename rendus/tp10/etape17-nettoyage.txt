@@ -1,0 +1,30 @@
+PS> docker rm -f mauvais securisee
+mauvais
+securisee
+
+PS> docker rmi fraude-api:mauvais
+Untagged: fraude-api:mauvais
+Deleted: sha256:ea0320c2a3c80746e2d9269e613b1b976b68e2674ac01ecb73d858a5ebe77ac0
+
+PS> git status --short --untracked-files=all .
+?? .dockerignore
+?? .gitignore
+?? Dockerfile
+?? Dockerfile.mauvais
+?? api/brouillon.py
+?? api/main.py
+?? api/main_lent.py
+?? api/main_securisee.py
+?? appel.py
+?? attaques/deviner_cle.py
+?? attaques/entrees_piegees.py
+?? attaques/espion.py
+?? attaques/inonder.py
+?? attaques/provoquer_erreur.py
+?? bilan-tp10.md
+?? fastapi_app.py
+?? flask_app.py
+?? requirements.txt
+?? tests/charge.py
+?? tests/test_api.py
+

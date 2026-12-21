@@ -1,0 +1,290 @@
+PS> @'
+# BROUILLON VOLONTAIREMENT VULNERABLE : NE JAMAIS DEPLOYER
+# Chaque faille porte le numero de la bonne pratique du cours qui la corrige.
+import logging
+
+import joblib
+import pandas as pd
+from fastapi import FastAPI, Header, HTTPException
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+journal = logging.getLogger("brouillon")
+modele = joblib.load("models/model.pkl")
+app = FastAPI(title="Brouillon vulnerable", debug=True)   # FAILLE 6 : erreurs detaillees
+CLE_API = "admin"                          # FAILLES 2 et 3 : cle faible, ecrite dans le code
+
+@app.post("/v1/predict")
+def predict(donnees: dict, x_api_key: str = Header(None)):  # FAILLE 4 : aucun schema
+    if x_api_key != CLE_API:
+        raise HTTPException(status_code=401, detail="cle invalide")
+    journal.info("cle=%s donnees=%s", x_api_key, donnees)  # FAILLE 8 : secret au journal
+    X = pd.DataFrame([donnees])[["montant", "anciennete", "freq_24h", "nuit"]]
+    p = float(modele.predict_proba(X)[0, 1])
+    return {"fraude": p > 0.5, "probabilite": round(p, 4)}
+
+# FAILLE 1 : lance en HTTP.  FAILLE 5 : aucune limite de debit.
+# FAILLE 7 : l'image Docker (Dockerfile.mauvais) tourne en root.
+'@ | Set-Content -Encoding ascii api/brouillon.py
+
+PS> @'
+import logging
+import os
+import secrets
+import time
+import uuid
+from collections import defaultdict, deque
+
+import joblib
+import pandas as pd
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.security import APIKeyHeader
+from pydantic import BaseModel, ConfigDict, Field
+
+VERSION_MODELE = "1.0.0"
+CLE_API = os.environ["API_KEY"]                       # secret lu dans l'environnement
+LIMITE = int(os.getenv("LIMITE_PAR_MINUTE", "60"))    # requetes par minute et par cle
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+journal = logging.getLogger("fraude-api")
+modele = joblib.load("models/model.pkl")              # charge une seule fois, au demarrage
+app = FastAPI(title="API de detection de fraude", version=VERSION_MODELE)
+
+class Transaction(BaseModel):                         # ce que l'API accepte
+    model_config = ConfigDict(extra="forbid")         # champ inconnu = requete refusee
+    montant: float = Field(gt=0, le=1_000_000, description="montant en MAD")
+    anciennete: int = Field(ge=0, le=600, description="anciennete du compte, en mois")
+    freq_24h: int = Field(ge=0, le=500, description="operations sur les 24 dernieres heures")
+    nuit: int = Field(ge=0, le=1, description="1 si l'operation a lieu la nuit")
+
+class Prediction(BaseModel):                          # ce que l'API renvoie
+    fraude: bool
+    probabilite: float
+    version_modele: str
+    id_requete: str
+
+schema_cle = APIKeyHeader(name="X-API-Key", auto_error=False)   # cle dans l'en-tete X-API-Key
+
+def verifier_cle(cle: str | None = Security(schema_cle)):
+    if not cle or not secrets.compare_digest(cle, CLE_API):      # comparaison a temps constant
+        raise HTTPException(status_code=401, detail="cle d'API absente ou invalide")
+    return cle
+
+appels = defaultdict(deque)                           # heures des derniers appels, par cle
+
+def limiter_debit(cle: str = Depends(verifier_cle)):
+    maintenant = time.time()
+    fenetre = appels[cle]
+    while fenetre and maintenant - fenetre[0] > 60:   # on oublie les appels > 1 minute
+        fenetre.popleft()
+    if len(fenetre) >= LIMITE:
+        raise HTTPException(status_code=429,
+                            detail="trop de requetes, reessayez dans une minute")
+    fenetre.append(maintenant)
+
+@app.get("/health")
+def health():
+    return {"statut": "ok", "modele_charge": modele is not None}
+
+@app.get("/v1/model-info", dependencies=[Depends(limiter_debit)])
+def model_info():
+    return {"version_modele": VERSION_MODELE, "variables": list(modele.feature_names_in_)}
+
+@app.post("/v1/predict", response_model=Prediction, dependencies=[Depends(limiter_debit)])
+def predict(t: Transaction):
+    debut = time.perf_counter()
+    X = pd.DataFrame([t.model_dump()])
+    p = float(modele.predict_proba(X)[0, 1])
+    rid = uuid.uuid4().hex[:8]
+    duree = (time.perf_counter() - debut) * 1000
+    journal.info("prediction id=%s version=%s proba=%.4f duree_ms=%.1f",
+                 rid, VERSION_MODELE, p, duree)       # aucune donnee personnelle
+    return Prediction(fraude=p > 0.5, probabilite=round(p, 4),
+                      version_modele=VERSION_MODELE, id_requete=rid)
+'@ | Set-Content -Encoding ascii api/main_securisee.py
+
+PS> @'
+.venv
+.env
+certs
+__pycache__
+'@ | Set-Content -Encoding ascii .gitignore
+
+PS> @'
+.venv
+.env
+certs
+tests
+attaques
+**/__pycache__
+api/brouillon.py
+api/main_lent.py
+'@ | Set-Content -Encoding ascii .dockerignore
+
+PS> @'
+"""Relais place entre le client et le serveur : affiche ce qui passe sur le reseau.
+Usage : python attaques/espion.py PORT_ECOUTE PORT_SERVEUR"""
+import socket, sys, threading
+
+ECOUTE, CIBLE = int(sys.argv[1]), int(sys.argv[2])
+
+def lisible(data):                                    # du texte, ou des octets illisibles ?
+    return all(32 <= b < 127 or b in (9, 10, 13) for b in data[:200])
+
+def relayer(src, dst, espionner):
+    try:
+        while data := src.recv(65536):
+            if espionner:
+                print(f"--- client -> serveur : {len(data)} octets ---")
+                if lisible(data):
+                    print(data[:400].decode().replace("\r", ""), flush=True)
+                else:
+                    print(data[:24].hex(" "), "...", flush=True)
+            dst.sendall(data)
+    except OSError:
+        pass
+    finally:
+        dst.close()
+
+serveur = socket.socket()
+serveur.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+serveur.bind(("127.0.0.1", ECOUTE))
+serveur.listen()
+serveur.settimeout(1)                                 # Ctrl+C fonctionne aussi sous Windows
+print(f"espion en ecoute sur {ECOUTE}, relaie vers {CIBLE}", flush=True)
+while True:
+    try:
+        client, _ = serveur.accept()
+    except TimeoutError:
+        continue
+    client.settimeout(None)
+    cible = socket.create_connection(("127.0.0.1", CIBLE))
+    threading.Thread(target=relayer, args=(client, cible, True), daemon=True).start()
+    threading.Thread(target=relayer, args=(cible, client, False), daemon=True).start()
+'@ | Set-Content -Encoding ascii attaques/espion.py
+
+PS> @'
+"""Attaque par dictionnaire : essaie des cles d'API courantes."""
+import sys
+
+import requests
+
+URL = sys.argv[1]
+CORPS = {"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}
+DICTIONNAIRE = ["", "test", "1234", "123456", "azerty", "password", "secret",
+                "api", "apikey", "cle", "admin", "root", "changeme", "cle-tp-2026"]
+
+for n, cle in enumerate(DICTIONNAIRE, start=1):
+    r = requests.post(URL, json=CORPS, headers={"X-API-Key": cle},
+                      timeout=5, verify="certs/client.pem")
+    print(f"essai {n:2d}  cle={cle!r:14}  -> {r.status_code}")
+    if r.status_code == 200:
+        print(f"CLE TROUVEE en {n} essais : {cle!r}")
+        break
+else:
+    print(f"echec : aucune des {n} cles n'a fonctionne")
+'@ | Set-Content -Encoding ascii attaques/deviner_cle.py
+
+PS> @'
+fastapi==0.162.2
+uvicorn==0.54.0
+scikit-learn==1.10.0
+pandas==3.1.1
+joblib==1.6.0
+'@ | Set-Content -Encoding ascii requirements.txt
+
+PS> @'
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY api/ ./api/
+COPY models/ ./models/
+# FAILLE 3 : la cle est ecrite dans l'image
+ENV API_KEY=k3y-ex3mple-2026
+# FAILLE 7 : aucune instruction USER, le service tourne en root
+EXPOSE 8000
+CMD ["uvicorn", "api.main_securisee:app", "--host", "0.0.0.0", "--port", "8000"]
+'@ | Set-Content -Encoding ascii Dockerfile.mauvais
+
+PS> @'
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY api/ ./api/
+COPY models/ ./models/
+# PRATIQUE 7 : un utilisateur sans privileges, jamais root
+RUN useradd --create-home app
+USER app
+EXPOSE 8000
+# PRATIQUE 3 : aucune cle dans l'image, elle est fournie au lancement
+CMD ["uvicorn", "api.main_securisee:app", "--host", "0.0.0.0", "--port", "8000"]
+'@ | Set-Content -Encoding ascii Dockerfile
+
+PS> @'
+"""Envoie des donnees absurdes ou malformees et affiche la reaction de l'API."""
+import sys
+
+import requests
+
+URL, CLE = sys.argv[1], sys.argv[2]
+BENALI = {"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}
+PIEGES = [("montant negatif", dict(BENALI, montant=-5000)),
+          ("nuit = 7", dict(BENALI, nuit=7)),
+          ("montant gigantesque", dict(BENALI, montant=1e300)),
+          ("champ en plus", dict(BENALI, role="admin")),
+          ("montant texte", dict(BENALI, montant="abc")),
+          ("champ manquant", {"montant": 1800, "anciennete": 30, "freq_24h": 4})]
+
+for nom, corps in PIEGES:
+    r = requests.post(URL, json=corps, headers={"X-API-Key": CLE},
+                      timeout=5, verify="certs/client.pem")
+    print(f"{nom:20} -> {r.status_code}  {r.text[:56]}".replace("\n", " "))
+'@ | Set-Content -Encoding ascii attaques/entrees_piegees.py
+
+PS> @'
+"""Envoie N requetes le plus vite possible et compte les codes HTTP recus."""
+import collections, sys, time
+
+import requests
+
+URL, CLE, N = sys.argv[1], sys.argv[2], int(sys.argv[3])
+CORPS = {"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}
+session = requests.Session()
+codes = collections.Counter()
+debut = time.perf_counter()
+for _ in range(N):
+    r = session.post(URL, json=CORPS, headers={"X-API-Key": CLE},
+                     timeout=5, verify="certs/client.pem")
+    codes[r.status_code] += 1
+duree = time.perf_counter() - debut
+print(f"{N} requetes en {duree:.1f} s")
+for code, nombre in sorted(codes.items()):
+    print(f"  HTTP {code} : {nombre}")
+'@ | Set-Content -Encoding ascii attaques/inonder.py
+
+PS> @'
+"""Provoque une erreur et resume ce que la reponse revele a un attaquant."""
+import re, sys
+
+import requests
+
+URL, CLE = sys.argv[1], sys.argv[2]
+corps = {"montant": "abc", "anciennete": 30, "freq_24h": 4, "nuit": 1}
+r = requests.post(URL, json=corps, headers={"X-API-Key": CLE},
+                  timeout=5, verify="certs/client.pem")
+lignes = r.text.splitlines()
+print(f"HTTP {r.status_code} - {len(r.text)} caracteres de reponse")
+fichiers = [l for l in lignes if l.strip().startswith('File "') and "site-packages" not in l]
+for l in fichiers:
+    if "/api/" in l or "\\api\\" in l:
+        i = lignes.index(l)
+        print("chemin et ligne du code :", l.strip())
+        print("instruction fautive     :", lignes[i + 1].strip())
+libs = sorted(set(re.findall(r"site-packages[/\\](\w+)", r.text)))
+if libs:
+    print("bibliotheques visibles  :", ", ".join(libs))
+    print("derniere ligne          :", lignes[-1])
+else:
+    print("reponse                 :", r.text[:150])
+'@ | Set-Content -Encoding ascii attaques/provoquer_erreur.py
+

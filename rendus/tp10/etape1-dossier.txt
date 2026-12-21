@@ -1,0 +1,102 @@
+PS> python -m pip list | Select-String "^(fastapi|uvicorn|flask|requests|pytest|httpx2|trustme|python-dotenv|scikit-learn) "
+
+fastapi                            0.165.2
+Flask                              3.1.3
+httpx2                             2.18.1
+pytest                             9.2.0
+python-dotenv                      1.2.4
+requests                           2.34.2
+scikit-learn                       1.10.0
+trustme                            1.2.1
+uvicorn                            0.58.0
+
+PS> New-Item -ItemType Directory -Force tp10-api\api, tp10-api\models, `
+    tp10-api\tests, tp10-api\attaques | Out-Null
+
+PS> Copy-Item models\model.pkl tp10-api\models
+
+PS> cd tp10-api
+
+PS> @'
+"""Appelle l'API et affiche le code HTTP puis la reponse.
+Exemples :
+  python appel.py GET  http://localhost:8000/health
+  python appel.py POST http://localhost:8000/v1/predict montant=abc
+  python appel.py POST https://localhost:8443/v1/predict --cle MA_CLE
+Le corps envoye est le dossier de Mme Benali ; champ=valeur le modifie."""
+import sys
+
+import requests
+
+methode, url, args = sys.argv[1].upper(), sys.argv[2], sys.argv[3:]
+entetes = {}
+if "--cle" in args:                                   # cle d'API dans l'en-tete X-API-Key
+    i = args.index("--cle")
+    entetes["X-API-Key"] = args[i + 1]
+    args = args[:i] + args[i + 2:]
+
+def valeur(texte):                                    # "1800" -> 1800, "abc" -> "abc"
+    for conversion in (int, float):
+        try:
+            return conversion(texte)
+        except ValueError:
+            pass
+    return texte
+
+corps = {"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}
+for a in args:
+    champ, texte = a.split("=", 1)
+    corps[champ] = valeur(texte)
+
+r = requests.request(methode, url, headers=entetes, timeout=10, verify="certs/client.pem",
+                     json=corps if methode == "POST" else None)
+print(r.status_code, r.reason)
+print(r.text[:400])
+'@ | Set-Content -Encoding ascii appel.py
+
+PS> @'
+import joblib
+import pandas as pd
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+modele = joblib.load("models/model.pkl")              # charge une seule fois
+
+@app.get("/health")
+def health():
+    return jsonify(statut="ok")
+
+@app.post("/predict")
+def predict():
+    donnees = request.get_json()                      # le corps JSON de la requete
+    X = pd.DataFrame([donnees])[["montant", "anciennete", "freq_24h", "nuit"]]
+    p = float(modele.predict_proba(X)[0, 1])
+    return jsonify(fraude=p > 0.5, probabilite=round(p, 4))
+'@ | Set-Content -Encoding ascii flask_app.py
+
+PS> @'
+import joblib
+import pandas as pd
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(title="API de detection de fraude")
+modele = joblib.load("models/model.pkl")              # charge une seule fois
+
+class Transaction(BaseModel):                         # le schema d'entree
+    montant: float
+    anciennete: int
+    freq_24h: int
+    nuit: int
+
+@app.get("/health")
+def health():
+    return {"statut": "ok"}
+
+@app.post("/predict")
+def predict(t: Transaction):
+    X = pd.DataFrame([t.model_dump()])
+    p = float(modele.predict_proba(X)[0, 1])
+    return {"fraude": p > 0.5, "probabilite": round(p, 4)}
+'@ | Set-Content -Encoding ascii fastapi_app.py
+

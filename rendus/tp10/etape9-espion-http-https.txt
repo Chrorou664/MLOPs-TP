@@ -1,0 +1,36 @@
+PS> python appel.py POST http://localhost:9001/v1/predict --cle admin
+200 OK
+{"fraude":true,"probabilite":0.8899}
+
+PS> python appel.py POST https://localhost:9443/v1/predict --cle $CLE
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"ffc1fa6a"}
+
+PS> # terminal 4 : python attaques/espion.py 9001 8001
+
+espion en ecoute sur 9001, relaie vers 8001
+--- client -> serveur : 293 octets ---
+POST /v1/predict HTTP/1.1
+Host: localhost:9001
+User-Agent: python-requests/2.34.2
+Accept-Encoding: gzip, deflate, zstd
+Accept: */*
+Connection: keep-alive
+X-API-Key: admin
+Content-Length: 61
+Content-Type: application/json
+
+{"montant": 1800, "anciennete": 30, "freq_24h": 4, "nuit": 1}
+
+PS> # terminal 4 : python attaques/espion.py 9443 8443
+
+espion en ecoute sur 9443, relaie vers 8443
+--- client -> serveur : 517 octets ---
+16 03 01 02 00 01 00 01 fc 03 03 26 e5 73 12 d1 a4 1d fc 5d c6 14 99 c3 ...
+--- client -> serveur : 80 octets ---
+14 03 03 00 01 01 17 03 03 00 45 1d 2e 98 25 d1 88 c8 c7 a5 d2 3d ed 83 ...
+--- client -> serveur : 292 octets ---
+17 03 03 01 1f f0 ec 5f 5c 67 d3 31 3a 67 d5 af 48 64 89 9a 23 42 3f 66 ...
+--- client -> serveur : 83 octets ---
+17 03 03 00 4e ac 6c 3c 98 b6 65 a1 4c 15 50 df a2 ce 1b 46 13 cd b8 1a ...
+
