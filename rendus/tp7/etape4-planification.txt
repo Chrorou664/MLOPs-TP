@@ -1,0 +1,105 @@
+PS> prefect work-pool create --type process pool-tp
+Created work pool 'pool-tp'!
+
+To start a worker for this work pool, run:
+
+        prefect worker start --pool pool-tp
+
+└── UUID: 607c05b5-ec21-44e0-9410-48e9fd2add2d
+└── Type: process
+└── Description: None
+└── Status: Not ready
+└── URL: http://127.0.0.1:4200/work-pools/work-pool/pool-tp
+
+PS> prefect --no-prompt deploy flow_mlops.py:reentrainement `
+  --name hebdomadaire --pool pool-tp --cron '0 6 * * 1'
+Unable to read the specified config file. Reason: [Errno 2] No such file or
+directory: 'prefect.yaml'. Skipping.
+Your Prefect workers will attempt to load your flow from:
+C:\Users\PC\Desktop\mlpos\tp-mlops\flow_mlops.py. To see more options for
+managing your flow's code, run:
+
+        $ prefect init
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ Deployment 'reentrainement-fraude/hebdomadaire' successfully created with   │
+│ id '4ed6d3f1-7551-42e5-bf84-146836a2e9ed'.                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+View Deployment in UI: http://127.0.0.1:4200/deployments/deployment/4ed6d3f1-7551-42e5-bf84-146836a2e9ed
+
+To execute flow runs from these deployments, start a worker in a separate
+terminal that pulls work from the 'pool-tp' work pool:
+
+        $ prefect worker start --pool 'pool-tp'
+
+To schedule a run for this deployment, use the following command:
+
+        $ prefect deployment run 'reentrainement-fraude/hebdomadaire'
+
+PS> prefect deployment inspect 'reentrainement-fraude/hebdomadaire'
+{
+    'id': '4ed6d3f1-7551-42e5-bf84-146836a2e9ed',
+    'created': '2026-12-21T21:50:09.409353Z',
+    'updated': '2026-12-21T21:50:09.407358Z',
+    'name': 'hebdomadaire',
+    'version': 'e59b4a94',
+    'version_id': None,
+    'version_info': None,
+    'branch': None,
+    'base': None,
+    'root': None,
+    'description': 'None',
+    'flow_id': '47d5b415-2b91-4887-bb70-7a666bd11e34',
+    'concurrency_limit': None,
+    'global_concurrency_limit': None,
+    'concurrency_options': None,
+    'paused': False,
+    'schedules': [
+        {
+            'id': '97bc394a-5c12-43a8-adf0-bf63e6e5a585',
+            'created': '2026-12-21T21:50:09.424190Z',
+            'updated': '2026-12-21T21:50:09.424196Z',
+            'deployment_id': '4ed6d3f1-7551-42e5-bf84-146836a2e9ed',
+            'schedule': {
+                'cron': '0 6 * * 1',
+                'timezone': None,
+                'day_or': True
+            },
+            'active': True,
+            'max_scheduled_runs': None,
+            'parameters': {},
+            'slug': None
+        }
+    ],
+    'job_variables': {},
+    'parameters': {},
+    'pull_steps': [
+        {
+            'prefect.deployments.steps.set_working_directory': {
+                'directory': 'C:\\Users\\PC\\Desktop\\mlpos\\tp-mlops'
+            }
+        }
+    ],
+    'tags': [],
+    'labels': {'prefect.flow.id': '47d5b415-2b91-4887-bb70-7a666bd11e34'},
+    'work_queue_name': 'default',
+    'last_polled': None,
+    'parameter_openapi_schema': {
+        'title': 'Parameters',
+        'type': 'object',
+        'properties': {}
+    },
+    'path': None,
+    'entrypoint': 'flow_mlops.py:reentrainement',
+    'storage_document_id': None,
+    'infrastructure_document_id': None,
+    'created_by': None,
+    'updated_by': None,
+    'work_queue_id': '0f0fe8c0-3dc1-40a4-b000-9dd77dd88c3a',
+    'enforce_parameter_schema': True,
+    'work_pool_name': 'pool-tp',
+    'status': 'NOT_READY',
+    'automations': []
+}
+

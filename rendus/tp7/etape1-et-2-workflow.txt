@@ -1,0 +1,95 @@
+PS> prefect version
+Version:              3.9.8
+API version:          0.8.4
+Python version:       3.14.0
+Git commit:           ecfab591
+Built:                Thu, Dec 10, 2026 09:48 PM
+OS/Arch:              win32/AMD64
+Profile:              ephemeral
+Server type:          ephemeral
+Pydantic version:     2.14.4
+Server:
+  Database:           sqlite
+  SQLite version:     3.50.4
+
+PS> node --version
+v24.12.0
+
+PS> prefect config set PREFECT_API_URL=http://127.0.0.1:4200/api
+Set 'PREFECT_API_URL' to 'http://127.0.0.1:4200/api'.
+Updated profile 'ephemeral'.
+
+PS> Select-String -Path params.yaml -Pattern 'n_estimators|max_depth'
+
+params.yaml:5:  n_estimators: 300         # nombre d'arbres
+params.yaml:6:  max_depth: 16            # profondeur maximale
+
+PS> (Get-Content params.yaml) -replace 'max_depth: 16', 'max_depth: 12' |
+    Set-Content -Encoding ascii params.yaml                     # reglages de reference
+
+PS> Select-String -Path params.yaml -Pattern 'n_estimators|max_depth'
+
+params.yaml:5:  n_estimators: 300         # nombre d'arbres
+params.yaml:6:  max_depth: 12            # profondeur maximale
+
+PS> @'
+import json, subprocess, yaml
+from prefect import flow, task, get_run_logger
+@task(retries=2, retry_delay_seconds=10)           # 2 reessais en cas d'echec
+def rejouer_pipeline():
+    r = subprocess.run(['dvc', 'repro'], capture_output=True, text=True)
+    get_run_logger().info(r.stdout[-800:])
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr[-500:])
+    return 'pipeline rejoue'
+@task
+def lire_metriques():
+    return json.load(open('reports/metrics.json'))
+@task
+def valider(mets):
+    seuil = yaml.safe_load(open('params.yaml'))['validation']['seuil_f1']
+    if mets['f1'] < seuil:                         # regle de qualite
+        raise ValueError(f"F1 {mets['f1']} < seuil {seuil} : modele refuse")
+    get_run_logger().info(f"F1 {mets['f1']} >= {seuil} : modele accepte")
+    return True
+@task
+def notifier(mets):
+    get_run_logger().info(f"NOTIFICATION equipe : nouveau modele F1={mets['f1']}")
+@flow(name='reentrainement-fraude', log_prints=True)
+def reentrainement():
+    rejouer_pipeline()
+    mets = lire_metriques()
+    valider(mets)
+    notifier(mets)
+if __name__ == '__main__':
+    reentrainement()
+'@ | Set-Content -Encoding ascii flow_mlops.py
+
+PS> python flow_mlops.py
+21:49:49.932 | INFO    | Flow run 'hissing-octopus' - Beginning flow run 'hissing-octopus' for flow 'reentrainement-fraude'
+21:49:49.936 | INFO    | Flow run 'hissing-octopus' - View at http://127.0.0.1:4200/runs/flow-run/ae49633e-983e-4441-ac2e-a60ae39f081c
+21:49:52.096 | INFO    | Task run 'rejouer_pipeline-f2c' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Stage 'entrainer' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+Stage 'evaluer' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+To track the changes with git, run:
+
+        git add dvc.lock
+
+To enable auto staging, run:
+
+        dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+
+21:49:52.099 | INFO    | Task run 'rejouer_pipeline-f2c' - Finished in state Completed()
+21:49:52.103 | INFO    | Task run 'lire_metriques-e29' - Finished in state Completed()
+21:49:52.107 | INFO    | Task run 'valider-fbf' - F1 0.8636 >= 0.82 : modele accepte
+21:49:52.109 | INFO    | Task run 'valider-fbf' - Finished in state Completed()
+21:49:52.112 | INFO    | Task run 'notifier-cdb' - NOTIFICATION equipe : nouveau modele F1=0.8636
+21:49:52.115 | INFO    | Task run 'notifier-cdb' - Finished in state Completed()
+21:49:52.136 | INFO    | Flow run 'hissing-octopus' - Finished in state Completed()
+

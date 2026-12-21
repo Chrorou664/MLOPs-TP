@@ -1,0 +1,170 @@
+PS> (Get-Content params.yaml) -replace 'max_depth: 12', 'max_depth: 2' |
+    Set-Content -Encoding ascii params.yaml                     # modele trop simple
+
+PS> python flow_mlops.py
+21:49:54.129 | INFO    | Flow run 'malachite-coyote' - Beginning flow run 'malachite-coyote' for flow 'reentrainement-fraude'
+21:49:54.133 | INFO    | Flow run 'malachite-coyote' - View at http://127.0.0.1:4200/runs/flow-run/f63f00e6-030a-4fb3-89c0-522b69f50225
+21:49:59.827 | INFO    | Task run 'rejouer_pipeline-c69' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Running stage 'entrainer':
+> python src/entrainer.py
+entrainement : modele ecrit dans models/model.pkl
+Updating lock file 'dvc.lock'
+
+Running stage 'evaluer':
+> python src/evaluer.py
+evaluation : {'f1': 0.2013, 'precision': 1.0, 'recall': 0.1119}
+Updating lock file 'dvc.lock'
+
+To track the changes with git, run:
+
+        git add dvc.lock
+
+To enable auto staging, run:
+
+        dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+
+21:49:59.829 | INFO    | Task run 'rejouer_pipeline-c69' - Finished in state Completed()
+21:49:59.833 | INFO    | Task run 'lire_metriques-fdd' - Finished in state Completed()
+21:49:59.836 | ERROR   | Task run 'valider-3d0' - Task run failed with exception: ValueError('F1 0.2013 < seuil 0.82 : modele refuse')
+Traceback (most recent call last):
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1072, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\flow_mlops.py", line 17, in valider
+    raise ValueError(f"F1 {mets['f1']} < seuil {seuil} : modele refuse")
+ValueError: F1 0.2013 < seuil 0.82 : modele refuse
+21:49:59.839 | ERROR   | Task run 'valider-3d0' - Finished in state Failed('Task run encountered an exception ValueError: F1 0.2013 < seuil 0.82 : modele refuse')
+21:49:59.840 | ERROR   | Flow run 'malachite-coyote' - Encountered exception during execution: ValueError('F1 0.2013 < seuil 0.82 : modele refuse')
+Traceback (most recent call last):
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1462, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2340, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1484, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\flow_mlops.py", line 27, in reentrainement
+    valider(mets)
+    ~~~~~~~^^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\tasks.py", line 1240, in __call__
+    return run_task(
+        task=self,
+    ...<2 lines>...
+        return_type=return_type,
+    )
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 2046, in run_task
+    return run_task_sync(**kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1780, in run_task_sync
+    return engine.state if return_type == "state" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 636, in result
+    raise self._raised
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1072, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\flow_mlops.py", line 17, in valider
+    raise ValueError(f"F1 {mets['f1']} < seuil {seuil} : modele refuse")
+ValueError: F1 0.2013 < seuil 0.82 : modele refuse
+21:49:59.886 | INFO    | Flow run 'malachite-coyote' - Finished in state Failed('Flow run encountered an exception: ValueError: F1 0.2013 < seuil 0.82 : modele refuse')
+Traceback (most recent call last):
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\flow_mlops.py", line 30, in <module>
+    reentrainement()
+    ~~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flows.py", line 1908, in __call__
+    return run_flow(
+        flow=self,
+    ...<2 lines>...
+        return_type=return_type,
+    )
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2499, in run_flow
+    ret_val = run_flow_sync(**kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2342, in run_flow_sync
+    return engine.state if return_type == "state" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 872, in result
+    raise self._raised
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1462, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2340, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1484, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\flow_mlops.py", line 27, in reentrainement
+    valider(mets)
+    ~~~~~~~^^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\tasks.py", line 1240, in __call__
+    return run_task(
+        task=self,
+    ...<2 lines>...
+        return_type=return_type,
+    )
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 2046, in run_task
+    return run_task_sync(**kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1780, in run_task_sync
+    return engine.state if return_type == "state" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 636, in result
+    raise self._raised
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1072, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\flow_mlops.py", line 17, in valider
+    raise ValueError(f"F1 {mets['f1']} < seuil {seuil} : modele refuse")
+ValueError: F1 0.2013 < seuil 0.82 : modele refuse
+
+PS> (Get-Content params.yaml) -replace 'max_depth: 2', 'max_depth: 12' |
+    Set-Content -Encoding ascii params.yaml                     # on remet la valeur
+
+PS> python flow_mlops.py
+21:50:01.816 | INFO    | Flow run 'crafty-sheep' - Beginning flow run 'crafty-sheep' for flow 'reentrainement-fraude'
+21:50:01.821 | INFO    | Flow run 'crafty-sheep' - View at http://127.0.0.1:4200/runs/flow-run/50267bc1-3c6c-4005-b84b-fd013cad40d8
+21:50:03.270 | INFO    | Task run 'rejouer_pipeline-524' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Stage 'entrainer' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+Stage 'evaluer' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+
+To track the changes with git, run:
+
+        git add dvc.lock
+
+To enable auto staging, run:
+
+        dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.
+
+21:50:03.273 | INFO    | Task run 'rejouer_pipeline-524' - Finished in state Completed()
+21:50:03.277 | INFO    | Task run 'lire_metriques-429' - Finished in state Completed()
+21:50:03.280 | INFO    | Task run 'valider-92a' - F1 0.8636 >= 0.82 : modele accepte
+21:50:03.281 | INFO    | Task run 'valider-92a' - Finished in state Completed()
+21:50:03.284 | INFO    | Task run 'notifier-27c' - NOTIFICATION equipe : nouveau modele F1=0.8636
+21:50:03.285 | INFO    | Task run 'notifier-27c' - Finished in state Completed()
+21:50:03.305 | INFO    | Flow run 'crafty-sheep' - Finished in state Completed()
+

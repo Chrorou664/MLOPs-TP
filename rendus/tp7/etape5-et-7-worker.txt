@@ -1,0 +1,65 @@
+Discovered type 'process' for work pool 'pool-tp'.
+Worker 'ProcessWorker bc7d3714-17d8-4e4c-8ee6-8dedf892d4cf' started!
+21:51:16.152 | INFO    | prefect.flow_runs.worker - Worker 'ProcessWorker bc7d3714-17d8-4e4c-8ee6-8dedf892d4cf' submitting flow run 'e5cc3022-869e-48cd-85f5-e4812075343d'
+21:51:16.622 | INFO    | prefect.flow_runs.worker - Flow run 'saffron-lizard' submitted to infrastructure
+21:51:18.357 | INFO    | Flow run 'saffron-lizard' - Running 1 deployment pull step(s)
+21:51:18.361 | INFO    | Flow run 'saffron-lizard' - Executing deployment step: set_working_directory
+21:51:18.720 | INFO    | Flow run 'saffron-lizard' - Deployment step 'set_working_directory' completed successfully
+21:51:18.898 | INFO    | Flow run 'saffron-lizard' - All deployment steps completed successfully
+21:51:20.833 | INFO    | Flow run 'saffron-lizard' - Beginning flow run 'saffron-lizard' for flow 'reentrainement-fraude'
+21:51:20.838 | INFO    | Flow run 'saffron-lizard' - View at http://127.0.0.1:4200/runs/flow-run/e5cc3022-869e-48cd-85f5-e4812075343d
+21:51:22.108 | INFO    | Task run 'rejouer_pipeline-211' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Stage 'entrainer' didn't change, skipping
+Stage 'evaluer' didn't change, skipping
+Data and pipelines are up to date.
+
+21:51:22.111 | INFO    | Task run 'rejouer_pipeline-211' - Finished in state Completed()
+21:51:22.115 | INFO    | Task run 'lire_metriques-78f' - Finished in state Completed()
+21:51:22.118 | INFO    | Task run 'valider-c6e' - F1 0.8636 >= 0.82 : modele accepte
+21:51:22.119 | INFO    | Task run 'valider-c6e' - Finished in state Completed()
+21:51:22.121 | INFO    | Task run 'notifier-b19' - NOTIFICATION equipe : nouveau modele F1=0.8636
+21:51:22.123 | INFO    | Task run 'notifier-b19' - Finished in state Completed()
+21:51:22.144 | INFO    | Flow run 'saffron-lizard' - Finished in state Completed()
+21:51:24.846 | INFO    | prefect.flow_runs.worker - Worker 'ProcessWorker bc7d3714-17d8-4e4c-8ee6-8dedf892d4cf' submitting flow run 'd37dda14-ff53-4772-960f-d53bd344a267'
+21:51:25.276 | INFO    | prefect.flow_runs.worker - Flow run 'singing-hedgehog' submitted to infrastructure
+21:51:27.244 | INFO    | Flow run 'singing-hedgehog' - Running 1 deployment pull step(s)
+21:51:27.249 | INFO    | Flow run 'singing-hedgehog' - Executing deployment step: set_working_directory
+21:51:27.685 | INFO    | Flow run 'singing-hedgehog' - Deployment step 'set_working_directory' completed successfully
+21:51:27.881 | INFO    | Flow run 'singing-hedgehog' - All deployment steps completed successfully
+21:51:29.893 | INFO    | Flow run 'singing-hedgehog' - Beginning flow run 'singing-hedgehog' for flow 'reentrainement-fraude'
+21:51:29.898 | INFO    | Flow run 'singing-hedgehog' - View at http://127.0.0.1:4200/runs/flow-run/d37dda14-ff53-4772-960f-d53bd344a267
+21:51:31.220 | INFO    | Task run 'rejouer_pipeline-0f0' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Stage 'entrainer' didn't change, skipping
+Stage 'evaluer' didn't change, skipping
+Data and pipelines are up to date.
+
+21:51:31.222 | INFO    | Task run 'rejouer_pipeline-0f0' - Finished in state Completed()
+21:51:31.226 | INFO    | Task run 'lire_metriques-7d2' - Finished in state Completed()
+21:51:31.229 | INFO    | Task run 'valider-60b' - F1 0.8636 >= 0.82 : modele accepte
+21:51:31.231 | INFO    | Task run 'valider-60b' - Finished in state Completed()
+21:51:31.234 | INFO    | Task run 'notifier-fa5' - NOTIFICATION equipe : nouveau modele F1=0.8636
+21:51:31.235 | INFO    | Task run 'notifier-fa5' - Finished in state Completed()
+21:51:31.254 | INFO    | Flow run 'singing-hedgehog' - Finished in state Completed()
+21:52:23.729 | INFO    | prefect.flow_runs.worker - Worker 'ProcessWorker bc7d3714-17d8-4e4c-8ee6-8dedf892d4cf' submitting flow run '43ed612a-1479-450c-a62e-edfa61bbfa4d'
+21:52:24.179 | INFO    | prefect.flow_runs.worker - Flow run 'agate-barnacle' submitted to infrastructure
+21:52:25.910 | INFO    | Flow run 'agate-barnacle' - Running 1 deployment pull step(s)
+21:52:25.915 | INFO    | Flow run 'agate-barnacle' - Executing deployment step: set_working_directory
+21:52:26.272 | INFO    | Flow run 'agate-barnacle' - Deployment step 'set_working_directory' completed successfully
+21:52:26.449 | INFO    | Flow run 'agate-barnacle' - All deployment steps completed successfully
+21:52:28.401 | INFO    | Flow run 'agate-barnacle' - Beginning flow run 'agate-barnacle' for flow 'reentrainement-fraude'
+21:52:28.406 | INFO    | Flow run 'agate-barnacle' - View at http://127.0.0.1:4200/runs/flow-run/43ed612a-1479-450c-a62e-edfa61bbfa4d
+21:52:29.640 | INFO    | Task run 'rejouer_pipeline-bf6' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Stage 'entrainer' didn't change, skipping
+Stage 'evaluer' didn't change, skipping
+Data and pipelines are up to date.
+
+21:52:29.643 | INFO    | Task run 'rejouer_pipeline-bf6' - Finished in state Completed()
+21:52:29.647 | INFO    | Task run 'lire_metriques-f5a' - Finished in state Completed()
+21:52:29.650 | INFO    | Task run 'valider-5ef' - F1 0.8636 >= 0.82 : modele accepte
+21:52:29.652 | INFO    | Task run 'valider-5ef' - Finished in state Completed()
+21:52:29.654 | INFO    | Task run 'notifier-968' - NOTIFICATION equipe : nouveau modele F1=0.8636
+21:52:29.655 | INFO    | Task run 'notifier-968' - Finished in state Completed()
+21:52:29.679 | INFO    | Flow run 'agate-barnacle' - Finished in state Completed()
