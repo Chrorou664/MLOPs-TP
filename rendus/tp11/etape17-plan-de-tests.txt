@@ -1,0 +1,97 @@
+PS> # test 1 : dossier de Mme Benali
+
+application : Fraude probable | Probabilite : 0.8899 | modele 1.0.0 - ref. 9897147c
+
+PS> # test 2 : montant = -5
+
+application : Operation de nuit | Verifier | Donnees saisies invalides.
+
+PS> # test 3 : mauvaise cle
+
+PS> (Get-Content app_mobile\src\config.js) -replace 'cle-app-mobile-tp11', 'cle-perdue' | Set-Content -Encoding ascii app_mobile\src\config2.js; Move-Item -Force app_mobile\src\config2.js app_mobile\src\config.js
+
+PS> # application rechargee
+
+application : Operation de nuit | Verifier | Application non autorisee.
+
+PS> (Get-Content app_mobile\src\config.js) -replace 'cle-perdue', 'cle-app-mobile-tp11' | Set-Content -Encoding ascii app_mobile\src\config2.js; Move-Item -Force app_mobile\src\config2.js app_mobile\src\config.js
+
+PS> # test 4 : conteneur arrete
+
+PS> docker stop fraude-tp11
+fraude-tp11
+
+PS> # application
+
+application : Operation de nuit | Verifier | Pas de connexion au service.
+
+PS> # site Django
+
+API arretee : Service de prediction indisponible, reessayez plus tard.
+
+PS> docker start fraude-tp11
+fraude-tp11
+
+PS> # test 5 : API muette
+
+PS> (Get-Content app_mobile\src\config.js) -replace 'localhost:8000', 'localhost:8998' | Set-Content -Encoding ascii app_mobile\src\config2.js; Move-Item -Force app_mobile\src\config2.js app_mobile\src\config.js
+
+PS> # application rechargee
+
+application : Operation de nuit | Verifier | Le service ne repond pas, reessayez.
+attente : 8.5 s
+
+PS> (Get-Content app_mobile\src\config.js) -replace 'localhost:8998', 'localhost:8000' | Set-Content -Encoding ascii app_mobile\src\config2.js; Move-Item -Force app_mobile\src\config2.js app_mobile\src\config.js
+
+PS> # test 6 : sans CORS
+
+PS> docker rm -f fraude-tp11
+fraude-tp11
+
+PS> docker run -d --name sans-cors -p 8000:8000 -e API_KEY=cle-app-mobile-tp11 fraude-api:tp11
+227b91d3ed57bac38a309aebb176297b1a15e22a59227c08ed176a5ec90d1318
+
+PS> # application
+
+console du navigateur : Access to fetch at 'http://localhost:8000/v1/predict' from origin 'http://localhost:8081' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+console du navigateur : Failed to load resource: net::ERR_FAILED
+application : Operation de nuit | Verifier | Pas de connexion au service.
+
+PS> docker logs sans-cors
+INFO:     172.17.0.1:33280 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+2026-12-21 22:28:36,272 INFO origines web autorisees (CORS) : AUCUNE
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+PS> docker rm -f sans-cors
+sans-cors
+
+PS> docker run -d --name fraude-tp11 -p 8000:8000 --env-file api/.env fraude-api:tp11
+1da0ccab78625828d1c1fef702418d130649a478c571bdcc461b1f53329e4716
+
+PS> # test 7 : site Django, montant -5
+
+PS> # site Django
+
+site Django, montant -5 : Assurez-vous que cette valeur est supérieure ou égale à 0.01.
+
+PS> docker logs fraude-tp11
+2026-12-21 22:28:44,322 INFO origines web autorisees (CORS) : ['http://localhost:8081', 'http://localhost:8082']
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+PS> # retour a la normale : application
+
+application : Fraude probable | Probabilite : 0.8899 | modele 1.0.0 - ref. 441be56f
+
+PS> Get-Content app_mobile\src\config.js
+// Adresse et cle de l'API : le seul fichier qui change selon l'endroit ou tourne l'application.
+//   navigateur du poste (npm run web) : http://localhost:8000
+//   emulateur Android                 : http://10.0.2.2:8000
+//   telephone sur le meme wifi        : http://IP_DU_POSTE:8000
+export const API = { url: 'http://localhost:8000', cle: 'cle-app-mobile-tp11' };
+

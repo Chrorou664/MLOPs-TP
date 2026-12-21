@@ -1,0 +1,32 @@
+PS> python -c "import fastapi, uvicorn, dotenv, requests; print('API : ok')"
+API : ok
+
+PS> node -v
+v24.12.0
+
+PS> New-Item -ItemType Directory -Force tp11-projet/api/api, tp11-projet/api/models | Out-Null
+
+PS> Copy-Item tp10-api/models/model.pkl tp11-projet/api/models/
+
+PS> Copy-Item tp10-api/requirements.txt tp11-projet/api/
+
+PS> Copy-Item tp10-api/Dockerfile tp11-projet/api/
+
+PS> Copy-Item tp10-api/.dockerignore tp11-projet/api/
+
+PS> Copy-Item tp10-api/appel.py tp11-projet/api/
+
+PS> (Get-Content Dockerfile) -replace 'api.main_securisee:app', 'api.main:app' | Set-Content -Encoding ascii Dockerfile1; Move-Item -Force Dockerfile1 Dockerfile
+
+PS> Get-ChildItem -Force -Name
+api
+models
+.dockerignore
+appel.py
+Dockerfile
+requirements.txt
+
+PS> Select-String CMD Dockerfile
+
+Dockerfile:12:CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+

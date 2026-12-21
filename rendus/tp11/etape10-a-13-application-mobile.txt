@@ -1,0 +1,193 @@
+PS> # npx create-expo-app@latest app_mobile --template blank ; npx expo install react-dom react-native-web
+
+PS> Get-Content package.json
+{
+  "name": "app_mobile",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "expo": "~58.1.4",
+    "expo-status-bar": "~58.0.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-web": "^0.21.4"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web"
+  },
+  "private": true
+}
+
+PS> New-Item -ItemType Directory -Force src | Out-Null
+
+PS> @'
+// Adresse et cle de l'API : le seul fichier qui change selon l'endroit ou tourne l'application.
+//   navigateur du poste (npm run web) : http://localhost:8000
+//   emulateur Android                 : http://10.0.2.2:8000
+//   telephone sur le meme wifi        : http://IP_DU_POSTE:8000
+export const API = { url: 'http://localhost:8000', cle: 'cle-app-mobile-tp11' };
+'@ | Set-Content -Encoding ascii src/config.js
+
+PS> @'
+// Couche service : toute la communication avec l'API est ici, et nulle part ailleurs.
+export class ErreurService extends Error {}
+
+const MESSAGES = {
+  401: 'Application non autorisee.',
+  422: 'Donnees saisies invalides.',
+  429: 'Trop de demandes, patientez une minute.',
+};
+
+export async function predire(api, transaction, delaiMs = 8000) {
+  const controle = new AbortController();
+  const minuteur = setTimeout(() => controle.abort(), delaiMs); // delai d'attente
+  let r;
+  try {
+    r = await fetch(`${api.url}/v1/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': api.cle },
+      body: JSON.stringify(transaction),
+      signal: controle.signal,
+    });
+  } catch (e) {
+    throw new ErreurService(e.name === 'AbortError'
+      ? 'Le service ne repond pas, reessayez.' : 'Pas de connexion au service.');
+  } finally {
+    clearTimeout(minuteur);
+  }
+  if (r.ok) return r.json(); // { fraude, probabilite, version_modele, id_requete }
+  throw new ErreurService(MESSAGES[r.status] ?? `Erreur du service (${r.status}).`);
+}
+'@ | Set-Content -Encoding ascii src/service.js
+
+PS> @'
+// Essai de la couche service sans ecran : node essai.mjs
+import { API } from './src/config.js';
+import { predire } from './src/service.js';
+
+const benali = { montant: 1800, anciennete: 30, freq_24h: 4, nuit: 1 };
+
+async function essayer(cas, api, transaction, delaiMs) {
+  const debut = Date.now();
+  try {
+    const p = await predire(api, transaction, delaiMs);
+    console.log(`${cas} -> fraude=${p.fraude} probabilite=${p.probabilite} ` +
+      `version=${p.version_modele} ref=${p.id_requete}`);
+  } catch (e) {
+    console.log(`${cas} -> message affiche : "${e.message}"`);
+  }
+  console.log(`      (${Date.now() - debut} ms)`);
+}
+
+await essayer('1. dossier Benali  ', API, benali);
+await essayer('2. montant = -5    ', API, { ...benali, montant: -5 });
+await essayer('3. mauvaise cle    ', { ...API, cle: 'cle-perdue' }, benali);
+await essayer('4. API arretee     ', { ...API, url: 'http://localhost:8999' }, benali);
+await essayer('5. API muette (3 s)', { ...API, url: 'http://localhost:8998' }, benali, 3000);
+'@ | Set-Content -Encoding ascii essai.mjs
+
+PS> @'
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { API } from './src/config';
+import { predire } from './src/service';
+
+export default function App() {
+  const [champs, setChamps] = useState({ montant: '1800', anciennete: '30', freq_24h: '4' });
+  const [nuit, setNuit] = useState(true);
+  const [enCours, setEnCours] = useState(false); // etat 2 : chargement
+  const [resultat, setResultat] = useState(null); // etat 3 : resultat
+  const [erreur, setErreur] = useState(null);     // etat 4 : erreur
+
+  async function verifier() {
+    setEnCours(true); setResultat(null); setErreur(null);
+    try {
+      setResultat(await predire(API, {
+        montant: Number(champs.montant), anciennete: Number(champs.anciennete),
+        freq_24h: Number(champs.freq_24h), nuit: nuit ? 1 : 0,
+      }));
+    } catch (e) {
+      setErreur(e.message);
+    } finally {
+      setEnCours(false);
+    }
+  }
+
+  const champ = (nom, libelle) => (
+    <View key={nom}>
+      <Text style={s.libelle}>{libelle}</Text>
+      <TextInput style={s.saisie} keyboardType="numeric" value={champs[nom]}
+        onChangeText={(v) => setChamps({ ...champs, [nom]: v })} />
+    </View>
+  );
+
+  return (
+    <View style={s.ecran}>
+      <Text style={s.titre}>Controle de fraude</Text>
+      <View style={s.corps}>
+        {champ('montant', 'Montant (MAD)')}
+        {champ('anciennete', 'Anciennete du compte (mois)')}
+        {champ('freq_24h', 'Operations sur 24 h')}
+        <View style={s.ligne}>
+          <Text style={s.libelle}>Operation de nuit</Text>
+          <Switch value={nuit} onValueChange={setNuit} />
+        </View>
+        <Pressable style={[s.bouton, enCours && s.inactif]} disabled={enCours} onPress={verifier}>
+          {enCours ? <ActivityIndicator color="#fff" /> : <Text style={s.texteBouton}>Verifier</Text>}
+        </Pressable>
+        {resultat && (
+          <View style={[s.carte, resultat.fraude ? s.rouge : s.vert]}>
+            <Text style={s.verdict}>{resultat.fraude ? 'Fraude probable' : 'Transaction normale'}</Text>
+            <Text>Probabilite : {resultat.probabilite}</Text>
+            <Text style={s.petit}>modele {resultat.version_modele} - ref. {resultat.id_requete}</Text>
+          </View>
+        )}
+        {erreur && <View style={[s.carte, s.rouge]}><Text style={s.verdict}>{erreur}</Text></View>}
+      </View>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  ecran: { flex: 1, backgroundColor: '#F2F5FB' },
+  titre: { backgroundColor: '#1B2A5B', color: '#fff', fontSize: 20, fontWeight: 'bold',
+    paddingTop: 54, paddingBottom: 14, paddingHorizontal: 20 },
+  corps: { padding: 20 },
+  libelle: { fontWeight: 'bold', color: '#22304F', marginTop: 12, marginBottom: 4 },
+  saisie: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#C9D4EC', borderRadius: 6,
+    padding: 10, fontSize: 17 },
+  ligne: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  bouton: { backgroundColor: '#00B396', borderRadius: 8, padding: 14, alignItems: 'center',
+    marginTop: 22 },
+  inactif: { backgroundColor: '#7FC9BB' },
+  texteBouton: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
+  carte: { marginTop: 20, padding: 14, borderRadius: 8 },
+  vert: { backgroundColor: '#D6F1EA' },
+  rouge: { backgroundColor: '#FDF1F0' },
+  verdict: { fontWeight: 'bold', fontSize: 17, marginBottom: 4, color: '#22304F' },
+  petit: { color: '#6B7791', marginTop: 4, fontSize: 13 },
+});
+'@ | Set-Content -Encoding ascii App.js
+
+PS> @'
+"""Faux serveur qui accepte les connexions mais ne repond jamais : sert a tester le delai d'attente."""
+import socket
+
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(("127.0.0.1", 8998))
+s.listen()
+s.settimeout(1)                                       # pour que Ctrl+C marche aussi sous Windows
+print("serveur muet sur le port 8998 (Ctrl+C pour arreter)", flush=True)
+connexions = []
+while True:
+    try:
+        connexions.append(s.accept()[0])              # on garde la connexion ouverte, sans repondre
+    except TimeoutError:
+        pass
+'@ | Set-Content -Encoding ascii muet.py
+

@@ -1,0 +1,103 @@
+PS> @'
+# TP 11 - Projet fraude : modele + API REST + applications web et mobile
+
+## Preparation (depuis tp-mlops)
+    pip install -r requirements.txt
+Le modele est fourni : api/models/model.pkl
+Creer api/.env (deux lignes) :
+    API_KEY=cle-app-mobile-tp11
+    ORIGINES_WEB=http://localhost:8081,http://localhost:8082
+
+## API (dossier api/, port 8000)
+    cd api
+    uvicorn api.main:app --host 0.0.0.0 --port 8000 --env-file .env
+ou dans un conteneur :
+    docker build -t fraude-api:tp11 api
+    docker run -d --name fraude-tp11 -p 8000:8000 --env-file api/.env fraude-api:tp11
+Le fichier api/.env (non commite) contient API_KEY et ORIGINES_WEB : les pages web
+autorisees a appeler l'API, separees par des virgules (8081 Expo).
+Apres toute modification de .env : redemarrer l'API. Verification : python verifier_cors.py
+
+## Applications web (depuis ce dossier)
+    Flask  (modele dans le site) : flask --app web_flask/app run --port 5000
+    Django (appelle l'API)       : cd web_django ; python manage.py migrate
+                                   python manage.py runserver 8080
+    Historique Django            : http://localhost:8080/admin/ (python manage.py createsuperuser)
+
+## Application mobile
+Parcours choisi : React Native (Expo) : app_mobile/   (premiere fois : cd app_mobile ; npm install)
+Adresse et cle de l'API : app_mobile/src/config.js
+    React Native : cd app_mobile ; npm run web   (port 8081, ou npx expo start + Expo Go)
+
+## Contrat
+POST /v1/predict, en-tete X-API-Key
+envoi   : {montant, anciennete, freq_24h, nuit}
+reponse : {fraude, probabilite, version_modele, id_requete}
+Test : Mme Benali (1800, 30, 4, 1) -> probabilite 0.8899
+
+## Ports
+8000 API   5000 Flask   8080 Django   8081 Expo web   8998 serveur muet
+'@ | Set-Content -Encoding ascii README.md
+
+PS> @'
+api/.env
+db.sqlite3
+node_modules/
+.expo/
+dist/
+__pycache__/
+'@ | Set-Content -Encoding ascii .gitignore
+
+PS> git -c core.safecrlf=false add README.md .gitignore bilan-tp11.md api web_flask web_django app_mobile muet.py
+
+PS> git status --short .
+A  .gitignore
+A  README.md
+A  api/.dockerignore
+A  api/Dockerfile
+A  api/api/main.py
+A  api/appel.py
+A  api/models/model.pkl
+A  api/requirements.txt
+A  api/verifier_cors.py
+A  app_mobile/.gitignore
+A  app_mobile/App.js
+A  app_mobile/LICENSE
+A  app_mobile/app.json
+A  app_mobile/assets/android-icon-background.png
+A  app_mobile/assets/android-icon-foreground.png
+A  app_mobile/assets/android-icon-monochrome.png
+A  app_mobile/assets/favicon.png
+A  app_mobile/assets/icon.png
+A  app_mobile/assets/splash-icon.png
+A  app_mobile/essai.mjs
+A  app_mobile/index.js
+A  app_mobile/package-lock.json
+A  app_mobile/package.json
+A  app_mobile/src/config.js
+A  app_mobile/src/service.js
+A  bilan-tp11.md
+A  muet.py
+A  web_django/banque/__init__.py
+A  web_django/banque/asgi.py
+A  web_django/banque/settings.py
+A  web_django/banque/urls.py
+A  web_django/banque/wsgi.py
+A  web_django/fraude/__init__.py
+A  web_django/fraude/admin.py
+A  web_django/fraude/apps.py
+A  web_django/fraude/forms.py
+A  web_django/fraude/migrations/0001_initial.py
+A  web_django/fraude/migrations/__init__.py
+A  web_django/fraude/models.py
+A  web_django/fraude/templates/fraude/verifier.html
+A  web_django/fraude/tests.py
+A  web_django/fraude/views.py
+A  web_django/manage.py
+A  web_flask/app.py
+A  web_flask/templates/verifier.html
+
+PS> git status --short | Select-String "env|sqlite"  # ne doit RIEN afficher
+
+PS> docker rm -f fraude-tp11
+fraude-tp11

@@ -1,0 +1,4 @@
+PS> python appel.py GET http://192.168.x.y:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+

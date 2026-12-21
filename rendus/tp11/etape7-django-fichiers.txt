@@ -1,0 +1,109 @@
+PS> @'
+from django.db import models
+
+class Verification(models.Model):                     # une ligne de la base par verification
+    date = models.DateTimeField(auto_now_add=True)
+    montant = models.FloatField()
+    anciennete = models.IntegerField()
+    freq_24h = models.IntegerField()
+    nuit = models.BooleanField()
+    probabilite = models.FloatField()
+    fraude = models.BooleanField()
+    id_requete = models.CharField(max_length=16)      # le meme identifiant que dans le journal de l'API
+'@ | Set-Content -Encoding ascii fraude/models.py
+
+PS> @'
+from django import forms
+
+class TransactionForm(forms.Form):                    # validation faite par Django
+    montant = forms.FloatField(label="Montant (MAD)", min_value=0.01, max_value=1_000_000)
+    anciennete = forms.IntegerField(label="Anciennete du compte (mois)", min_value=0, max_value=600)
+    freq_24h = forms.IntegerField(label="Operations sur 24 h", min_value=0, max_value=500)
+    nuit = forms.BooleanField(label="Operation de nuit", required=False)
+'@ | Set-Content -Encoding ascii fraude/forms.py
+
+PS> @'
+import requests
+from django.conf import settings
+from django.shortcuts import render
+
+from .forms import TransactionForm
+from .models import Verification
+
+def verifier(request):
+    form = TransactionForm(request.POST or None)
+    resultat = erreur = None
+    if form.is_valid():                               # champs presents et dans les bornes
+        donnees = dict(form.cleaned_data, nuit=int(form.cleaned_data["nuit"]))
+        try:
+            r = requests.post(settings.API_URL, json=donnees, timeout=5,
+                              headers={"X-API-Key": settings.API_KEY})
+            r.raise_for_status()                      # 401, 422, 500... -> exception
+            resultat = r.json()
+            Verification.objects.create(**donnees, probabilite=resultat["probabilite"],
+                                        fraude=resultat["fraude"],
+                                        id_requete=resultat["id_requete"])
+        except requests.RequestException:
+            erreur = "Service de prediction indisponible, reessayez plus tard."
+    return render(request, "fraude/verifier.html",
+                  {"form": form, "resultat": resultat, "erreur": erreur})
+'@ | Set-Content -Encoding ascii fraude/views.py
+
+PS> @'
+from django.contrib import admin
+from django.urls import path
+
+from fraude import views
+
+urlpatterns = [
+    path("", views.verifier, name="verifier"),       # la page de controle
+    path("admin/", admin.site.urls),                  # l'administration
+]
+'@ | Set-Content -Encoding ascii banque/urls.py
+
+PS> New-Item -ItemType Directory -Force fraude/templates/fraude | Out-Null
+
+PS> @'
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Controle de fraude</title>
+<style>
+ body{font-family:Calibri,Arial,sans-serif;background:#F2F5FB;color:#22304F;margin:0}
+ header{background:#1B2A5B;color:#fff;padding:14px 28px;font-size:20px;font-weight:bold}
+ header small{color:#7FE3CD;font-weight:normal;margin-left:10px}
+ main{max-width:520px;margin:24px auto;background:#fff;border:1px solid #E2E7F2;padding:22px 28px}
+ label{display:block;margin-top:12px;font-weight:bold}
+ input[type=number]{width:100%;padding:7px;font-size:16px;box-sizing:border-box}
+ button{margin-top:18px;background:#00B396;color:#fff;border:0;padding:10px 22px;font-size:16px}
+ .errorlist{color:#B03E38;margin:4px 0;padding-left:18px}
+ .ok{background:#D6F1EA;color:#0B4F47;padding:12px;margin-top:16px}
+ .alerte{background:#FDF1F0;color:#B03E38;padding:12px;margin-top:16px}
+</style></head>
+<body><header>Controle de fraude <small>application web Django</small></header>
+<main>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Verifier</button>
+  </form>
+  {% if erreur %}<div class="alerte">{{ erreur }}</div>{% endif %}
+  {% if resultat %}
+  <div class="{% if resultat.fraude %}alerte{% else %}ok{% endif %}">
+    {% if resultat.fraude %}Fraude probable{% else %}Transaction normale{% endif %} :
+    probabilite {{ resultat.probabilite }} - modele {{ resultat.version_modele }},
+    reference {{ resultat.id_requete }}</div>
+  {% endif %}
+</main></body></html>
+'@ | Set-Content -Encoding ascii fraude/templates/fraude/verifier.html
+
+PS> @'
+from django.contrib import admin
+
+from .models import Verification
+
+@admin.register(Verification)
+class VerificationAdmin(admin.ModelAdmin):
+    list_display = ["date", "montant", "anciennete", "freq_24h", "nuit",
+                    "probabilite", "fraude", "id_requete"]
+    list_filter = ["fraude"]
+'@ | Set-Content -Encoding ascii fraude/admin.py
+

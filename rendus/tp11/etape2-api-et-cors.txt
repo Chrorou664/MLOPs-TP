@@ -1,0 +1,150 @@
+PS> @'
+import logging
+import os
+import secrets
+import time
+import uuid
+from collections import defaultdict, deque
+
+import joblib
+import pandas as pd
+from fastapi import Depends, FastAPI, HTTPException, Security
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import APIKeyHeader
+from pydantic import BaseModel, ConfigDict, Field
+
+VERSION_MODELE = "1.0.0"
+CLE_API = os.environ["API_KEY"]                       # secret lu dans l'environnement
+LIMITE = int(os.getenv("LIMITE_PAR_MINUTE", "60"))    # requetes par minute et par cle
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+journal = logging.getLogger("fraude-api")
+modele = joblib.load("models/model.pkl")              # charge une seule fois, au demarrage
+app = FastAPI(title="API de detection de fraude", version=VERSION_MODELE)
+# CORS : les pages web (Expo 8081, Flutter web 8082) n'ont le droit d'appeler l'API
+# que si leur adresse figure dans ORIGINES_WEB (fichier .env), separees par des virgules.
+ORIGINES = [o.strip() for o in os.getenv("ORIGINES_WEB", "").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINES, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type", "X-API-Key"])
+journal.info("origines web autorisees (CORS) : %s", ORIGINES or "AUCUNE")
+
+class Transaction(BaseModel):                         # ce que l'API accepte
+    model_config = ConfigDict(extra="forbid")         # champ inconnu = requete refusee
+    montant: float = Field(gt=0, le=1_000_000, description="montant en MAD")
+    anciennete: int = Field(ge=0, le=600, description="anciennete du compte, en mois")
+    freq_24h: int = Field(ge=0, le=500, description="operations sur les 24 dernieres heures")
+    nuit: int = Field(ge=0, le=1, description="1 si l'operation a lieu la nuit")
+
+class Prediction(BaseModel):                          # ce que l'API renvoie
+    fraude: bool
+    probabilite: float
+    version_modele: str
+    id_requete: str
+
+schema_cle = APIKeyHeader(name="X-API-Key", auto_error=False)   # cle dans l'en-tete X-API-Key
+
+def verifier_cle(cle: str | None = Security(schema_cle)):
+    if not cle or not secrets.compare_digest(cle, CLE_API):      # comparaison a temps constant
+        raise HTTPException(status_code=401, detail="cle d'API absente ou invalide")
+    return cle
+
+appels = defaultdict(deque)                           # heures des derniers appels, par cle
+
+def limiter_debit(cle: str = Depends(verifier_cle)):
+    maintenant = time.time()
+    fenetre = appels[cle]
+    while fenetre and maintenant - fenetre[0] > 60:   # on oublie les appels > 1 minute
+        fenetre.popleft()
+    if len(fenetre) >= LIMITE:
+        raise HTTPException(status_code=429,
+                            detail="trop de requetes, reessayez dans une minute")
+    fenetre.append(maintenant)
+
+@app.get("/health")
+def health():
+    return {"statut": "ok", "modele_charge": modele is not None}
+
+@app.get("/v1/model-info", dependencies=[Depends(limiter_debit)])
+def model_info():
+    return {"version_modele": VERSION_MODELE, "variables": list(modele.feature_names_in_)}
+
+@app.post("/v1/predict", response_model=Prediction, dependencies=[Depends(limiter_debit)])
+def predict(t: Transaction):
+    debut = time.perf_counter()
+    X = pd.DataFrame([t.model_dump()])
+    p = float(modele.predict_proba(X)[0, 1])
+    rid = uuid.uuid4().hex[:8]
+    duree = (time.perf_counter() - debut) * 1000
+    journal.info("prediction id=%s version=%s proba=%.4f duree_ms=%.1f",
+                 rid, VERSION_MODELE, p, duree)       # aucune donnee personnelle
+    return Prediction(fraude=p > 0.5, probabilite=round(p, 4),
+                      version_modele=VERSION_MODELE, id_requete=rid)
+'@ | Set-Content -Encoding ascii api/main.py
+
+PS> @'
+open('.env', 'w', newline='\n').write('API_KEY=cle-app-mobile-tp11\n'
+    'ORIGINES_WEB=http://localhost:8081,http://localhost:8082\n')
+'@ | python -
+
+PS> Get-Content .env
+API_KEY=cle-app-mobile-tp11
+ORIGINES_WEB=http://localhost:8081,http://localhost:8082
+
+PS> @'
+"""Quelles pages web ont le droit d'appeler l'API ? (pre-verification CORS d'un navigateur)
+Usage : python verifier_cors.py      (l'API doit tourner sur le port 8000)"""
+import requests
+
+for origine in ["http://localhost:8081", "http://localhost:8082", "http://localhost:9999"]:
+    r = requests.options("http://localhost:8000/v1/predict", timeout=5, headers={
+        "Origin": origine, "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type,x-api-key"})
+    autorisee = r.headers.get("access-control-allow-origin") == origine
+    print(f"{origine:24} -> {r.status_code}  {'autorisee' if autorisee else 'REFUSEE'}")
+'@ | Set-Content -Encoding ascii verifier_cors.py
+
+PS> python appel.py GET http://localhost:8000/health
+200 OK
+{"statut":"ok","modele_charge":true}
+
+PS> python appel.py POST http://localhost:8000/v1/predict --cle cle-app-mobile-tp11
+200 OK
+{"fraude":true,"probabilite":0.8899,"version_modele":"1.0.0","id_requete":"009b04c7"}
+
+PS> python verifier_cors.py
+http://localhost:8081    -> 200  autorisee
+http://localhost:8082    -> 200  autorisee
+http://localhost:9999    -> 400  REFUSEE
+
+PS> # terminal 1 : uvicorn api.main:app --host 0.0.0.0 --port 8000 --env-file .env
+
+INFO:     Loading environment from '.env'
+2026-12-21 22:25:10,443 INFO origines web autorisees (CORS) : ['http://localhost:8081', 'http://localhost:8082']
+INFO:     Started server process [27024]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62888 - "GET /health HTTP/1.1" 200 OK
+2026-12-21 22:25:15,810 INFO prediction id=009b04c7 version=1.0.0 proba=0.8899 duree_ms=33.8
+INFO:     127.0.0.1:62909 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62930 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62949 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62972 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+
+PS> # API relancee sans --env-file .env (diagnostic CORS)
+
+PS> python verifier_cors.py
+http://localhost:8081    -> 400  REFUSEE
+http://localhost:8082    -> 400  REFUSEE
+http://localhost:9999    -> 400  REFUSEE
+
+PS> # terminal 1 : uvicorn api.main:app --host 0.0.0.0 --port 8000
+
+2026-12-21 22:25:25,016 INFO origines web autorisees (CORS) : AUCUNE
+INFO:     Started server process [28144]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63026 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:63042 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:63063 - "OPTIONS /v1/predict HTTP/1.1" 400 Bad Request
+

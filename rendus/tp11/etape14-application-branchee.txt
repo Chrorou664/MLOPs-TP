@@ -1,0 +1,35 @@
+PS> # http://localhost:8081
+
+application : Fraude probable | Probabilite : 0.8899 | modele 1.0.0 - ref. 3a5964de
+application : Operation de nuit | Verifier | Donnees saisies invalides.
+
+PS> # terminal 3 : npm run web
+
+> app_mobile@1.0.0 web
+> expo start --web
+
+Starting project at C:\Users\PC\Desktop\mlpos\tp-mlops\tp11-projet\app_mobile
+Starting Metro Bundler
+
+Waiting on http://localhost:8081
+
+Logs for your project will appear below.
+Web Bundled 1764ms index.js (220 modules)
+Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+
+PS> # terminal 1 : journal de l'API
+
+INFO:     Loading environment from '.env'
+2026-12-21 22:26:45,180 INFO origines web autorisees (CORS) : ['http://localhost:8081', 'http://localhost:8082']
+INFO:     Started server process [27756]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-21 22:26:54,783 INFO prediction id=153e24ac version=1.0.0 proba=0.8899 duree_ms=40.9
+INFO:     127.0.0.1:51516 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51519 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:51516 - "POST /v1/predict HTTP/1.1" 401 Unauthorized
+2026-12-21 22:27:02,640 INFO prediction id=3a5964de version=1.0.0 proba=0.8899 duree_ms=11.8
+INFO:     127.0.0.1:51603 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51603 - "POST /v1/predict HTTP/1.1" 422 Unprocessable Content
+

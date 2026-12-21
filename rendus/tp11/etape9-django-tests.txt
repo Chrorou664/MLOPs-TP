@@ -1,0 +1,55 @@
+PS> # http://localhost:8080
+
+Benali : Fraude probable : probabilite 0,8899 - modele 1.0.0, reference 8a0b946f
+montant -5 (navigateur) : Value must be greater than or equal to 0.01.
+montant -5 (serveur) : Assurez-vous que cette valeur est supérieure ou égale à 0.01.
+250, 84, 1, jour : Transaction normale : probabilite 0,0 - modele 1.0.0, reference 3ca563ba
+12000, 2, 15, nuit : Fraude probable : probabilite 1,0 - modele 1.0.0, reference 4fd2ca57
+
+PS> # http://localhost:8080 - API arretee
+
+API arretee : Service de prediction indisponible, reessayez plus tard.
+
+PS> # http://localhost:8080/admin/ - Verifications
+
+DATE | MONTANT | ANCIENNETE | FREQ 24H | NUIT | PROBABILITE | FRAUDE | ID REQUETE
+21 décembre 2026 22:26 | 12000,0 | 2 | 15 | 1,0 | 4fd2ca57
+21 décembre 2026 22:26 | 250,0 | 84 | 1 | 0,0 | 3ca563ba
+21 décembre 2026 22:26 | 1800,0 | 30 | 4 | 0,8899 | 8a0b946f
+
+PS> # terminal 3 : python manage.py runserver 8080
+
+Watching for file changes with StatReloader
+Performing system checks...
+
+System check identified no issues (0 silenced).
+December 21, 2026 - 22:26:15
+Django version 6.1.4, using settings 'banque.settings'
+Starting WSGI development server at http://127.0.0.1:8080/
+Quit the server with CTRL-BREAK.
+
+WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+For more information on production servers see: https://docs.djangoproject.com/en/6.1/howto/deployment/
+[21/Dec/2026 22:26:17] "GET / HTTP/1.1" 200 1878
+Not Found: /favicon.ico
+[21/Dec/2026 22:26:17] "GET /favicon.ico HTTP/1.1" 404 2440
+[21/Dec/2026 22:26:19] "POST / HTTP/1.1" 200 2036
+[21/Dec/2026 22:26:19] "GET / HTTP/1.1" 200 1878
+[21/Dec/2026 22:26:19] "GET / HTTP/1.1" 200 1878
+[21/Dec/2026 22:26:19] "POST / HTTP/1.1" 200 2099
+[21/Dec/2026 22:26:19] "GET / HTTP/1.1" 200 1878
+[21/Dec/2026 22:26:21] "POST / HTTP/1.1" 200 2024
+[21/Dec/2026 22:26:22] "GET / HTTP/1.1" 200 1878
+[21/Dec/2026 22:26:24] "POST / HTTP/1.1" 200 2034
+[21/Dec/2026 22:26:25] "GET / HTTP/1.1" 200 1878
+Not Found: /favicon.ico
+[21/Dec/2026 22:26:25] "GET /favicon.ico HTTP/1.1" 404 2440
+[21/Dec/2026 22:26:30] "POST / HTTP/1.1" 200 2002
+Not Found: /favicon.ico
+[21/Dec/2026 22:26:31] "GET /favicon.ico HTTP/1.1" 404 2440
+
+PS> # terminal 1 : journal de l'API (lignes prediction)
+
+2026-12-21 22:26:19,549 INFO prediction id=8a0b946f version=1.0.0 proba=0.8899 duree_ms=32.0
+2026-12-21 22:26:21,983 INFO prediction id=3ca563ba version=1.0.0 proba=0.0000 duree_ms=13.4
+2026-12-21 22:26:24,143 INFO prediction id=4fd2ca57 version=1.0.0 proba=1.0000 duree_ms=11.3

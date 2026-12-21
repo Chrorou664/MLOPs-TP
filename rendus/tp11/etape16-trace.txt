@@ -1,0 +1,19 @@
+PS> # application http://localhost:8081, puis site Django http://localhost:8080
+
+application : Fraude probable | Probabilite : 0.8899 | modele 1.0.0 - ref. c704ee09
+site Django : Fraude probable : probabilite 0,8899 - modele 1.0.0, reference cad464db
+
+PS> docker logs fraude-tp11
+2026-12-21 22:27:21,633 INFO origines web autorisees (CORS) : ['http://localhost:8081', 'http://localhost:8082']
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-21 22:27:25,144 INFO prediction id=8b0637b1 version=1.0.0 proba=0.8899 duree_ms=35.2
+2026-12-21 22:27:33,756 INFO prediction id=c704ee09 version=1.0.0 proba=0.8899 duree_ms=12.0
+2026-12-21 22:27:35,200 INFO prediction id=cad464db version=1.0.0 proba=0.8899 duree_ms=10.0
+INFO:     172.17.0.1:44376 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37960 - "OPTIONS /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37960 - "POST /v1/predict HTTP/1.1" 200 OK
+INFO:     172.17.0.1:37974 - "POST /v1/predict HTTP/1.1" 200 OK
+
