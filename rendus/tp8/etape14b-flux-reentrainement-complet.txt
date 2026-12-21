@@ -1,0 +1,74 @@
+PS> Get-Content flow_mlops.py | Select-Object -Last 14
+    get_run_logger().info(f"F1 {mets['f1']} >= {seuil} : modele accepte")
+    return True
+@task
+def notifier(mets):
+    get_run_logger().info(f"NOTIFICATION equipe : nouveau modele F1={mets['f1']}")
+@flow(name='reentrainement-fraude', log_prints=True)
+def reentrainement():
+    rejouer_pipeline()
+    mets = lire_metriques()
+    valider(mets)
+    controler(expliquer('models/model.pkl', 'data/transactions.csv'))
+    notifier(mets)
+if __name__ == '__main__':
+    reentrainement()
+
+PS> python flow_mlops.py
+21:56:50.811 | INFO    | Flow run 'outgoing-bettong' - Beginning flow run 'outgoing-bettong' for flow 'reentrainement-fraude'
+21:56:50.817 | INFO    | Flow run 'outgoing-bettong' - View at http://127.0.0.1:4200/runs/flow-run/ea7485a2-0ab4-4b3d-8256-b878e7d40d80
+21:56:52.105 | INFO    | Task run 'rejouer_pipeline-528' - 'data\transactions.csv.dvc' didn't change, skipping
+Stage 'preparer' didn't change, skipping
+Stage 'entrainer' didn't change, skipping
+Stage 'evaluer' didn't change, skipping
+Data and pipelines are up to date.
+
+21:56:52.108 | INFO    | Task run 'rejouer_pipeline-528' - Finished in state Completed()
+21:56:52.113 | INFO    | Task run 'lire_metriques-0b7' - Finished in state Completed()
+21:56:52.117 | INFO    | Task run 'valider-1fb' - F1 0.8636 >= 0.82 : modele accepte
+21:56:52.119 | INFO    | Task run 'valider-1fb' - Finished in state Completed()
+21:56:53.114 | INFO    | Task run 'expliquer-cb1' - Finished in state Completed()
+21:56:53.117 | INFO    | Task run 'controler-ef7' - importances : montant 0.586, freq_24h 0.283, anciennete 0.264, nuit 0.194
+21:56:53.118 | INFO    | Task run 'controler-ef7' - explications plausibles : montant en tete (44%)
+21:56:53.120 | INFO    | Task run 'controler-ef7' - Finished in state Completed()
+21:56:53.122 | INFO    | Task run 'notifier-60f' - NOTIFICATION equipe : nouveau modele F1=0.8636
+21:56:53.124 | INFO    | Task run 'notifier-60f' - Finished in state Completed()
+21:56:53.142 | INFO    | Flow run 'outgoing-bettong' - Finished in state Completed()
+
+PS> prefect deployment run 'reentrainement-fraude/hebdomadaire' --watch
+Creating flow run for deployment 'reentrainement-fraude/hebdomadaire'...
+Created flow run 'funny-pegasus'.
+└── UUID: 0dde7a65-3ee0-4ff7-a989-ac606f4ae701
+└── Parameters: {}
+└── Job Variables: {}
+└── Scheduled start time: 2026-12-21 21:56:55 +00 (now)
+└── URL: http://127.0.0.1:4200/runs/flow-run/0dde7a65-3ee0-4ff7-a989-ac606f4ae701
+● 21:56:59.292 ac606f4ae701 prefect.flow-run.Pending * funny-pegasus
+●         .324 ac606f4ae701 prefect.worker.submitted-flow-run * ProcessWorker
+bc7d3714-17d8-4e4c-8ee6-8dedf892d4cf
+●         .333 ac606f4ae701 prefect.flow-run.Submitting * funny-pegasus
+●   :57:01.955 ac606f4ae701 prefect.flow-run.pull-step.executed *
+prefect.flow-run.0dde7a65-3ee0-4ff7-a989-ac606f4ae701
+●      :04.944 ac606f4ae701 prefect.flow-run.Running * funny-pegasus
+●      :05.131 ac606f4ae701 prefect.flow-run.heartbeat * funny-pegasus
+● 21:57:04.986 c861a867700d prefect.task-run.Pending * rejouer_pipeline-3c9
+●      :05.132 c861a867700d prefect.task-run.Running * rejouer_pipeline-3c9
+●      :06.244 c861a867700d prefect.task-run.Completed * rejouer_pipeline-3c9
+●         .246 457124baaaae prefect.task-run.Pending * lire_metriques-48e
+●         .246 457124baaaae prefect.task-run.Running * lire_metriques-48e
+●         .249 457124baaaae prefect.task-run.Completed * lire_metriques-48e
+●         .250 98dd066435ce prefect.task-run.Pending * valider-401
+●         .250 98dd066435ce prefect.task-run.Running * valider-401
+●         .254 98dd066435ce prefect.task-run.Completed * valider-401
+●         .255 04c0d92c6cc3 prefect.task-run.Pending * expliquer-f71
+●         .255 04c0d92c6cc3 prefect.task-run.Running * expliquer-f71
+●      :07.224 04c0d92c6cc3 prefect.task-run.Completed * expliquer-f71
+●         .225 e01c37a56ae7 prefect.task-run.Pending * controler-ba7
+●         .226 e01c37a56ae7 prefect.task-run.Running * controler-ba7
+●         .230 e01c37a56ae7 prefect.task-run.Completed * controler-ba7
+●         .232 9a262fb19b69 prefect.task-run.Pending * notifier-5a0
+●         .232 9a262fb19b69 prefect.task-run.Running * notifier-5a0
+●         .235 9a262fb19b69 prefect.task-run.Completed * notifier-5a0
+●         .240 ac606f4ae701 prefect.flow-run.Completed * funny-pegasus
+Flow run finished successfully in 'Completed'.
+

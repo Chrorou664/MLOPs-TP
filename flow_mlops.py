@@ -1,5 +1,6 @@
 import json, subprocess, yaml
 from prefect import flow, task, get_run_logger
+from src.flow_xai import controler, expliquer       # garde-fou d'explicabilite (TP 8)
 @task(retries=2, retry_delay_seconds=10)           # 2 reessais en cas d'echec
 def rejouer_pipeline():
     r = subprocess.run(['dvc', 'repro'], capture_output=True, text=True)
@@ -25,6 +26,7 @@ def reentrainement():
     rejouer_pipeline()
     mets = lire_metriques()
     valider(mets)
+    controler(expliquer('models/model.pkl', 'data/transactions.csv'))
     notifier(mets)
 if __name__ == '__main__':
     reentrainement()

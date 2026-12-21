@@ -1,0 +1,155 @@
+PS> @'
+import sys, joblib, pandas as pd
+from prefect import flow, task, get_run_logger
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import train_test_split
+AUTORISEES = {'montant', 'anciennete', 'freq_24h', 'nuit'}   # connues au moment de la decision
+@task
+def expliquer(modele, donnees):
+    m, df = joblib.load(modele), pd.read_csv(donnees)
+    X, y = df.drop(columns='fraude'), df['fraude']
+    _, Xte, _, yte = train_test_split(X, y, test_size=0.25, random_state=42)
+    r = permutation_importance(m, Xte, yte, scoring='f1', n_repeats=5, random_state=0)
+    return pd.Series(r.importances_mean, index=X.columns).sort_values(ascending=False)
+@task
+def controler(imp):
+    log = get_run_logger()
+    log.info('importances : ' + ', '.join(f'{k} {v:.3f}' for k, v in imp.items()))
+    interdites = set(imp.index) - AUTORISEES
+    if interdites:                                   # garde-fou 1 : variable inconnue a la decision
+        raise ValueError(f'variables non autorisees : {sorted(interdites)}')
+    part = imp.iloc[0] / imp.clip(lower=0).sum()
+    if part > 0.6:                                   # garde-fou 2 : une variable ecrase les autres
+        raise ValueError(f'{imp.index[0]} represente {part:.0%} de l importance')
+    log.info(f'explications plausibles : {imp.index[0]} en tete ({part:.0%})')
+@flow(name='controle-explicabilite')
+def controle(modele='models/model.pkl', donnees='data/transactions.csv'):
+    controler(expliquer(modele, donnees))
+if __name__ == '__main__':
+    controle(*sys.argv[1:])
+'@ | Set-Content -Encoding ascii src/flow_xai.py
+
+PS> python src/flow_xai.py
+21:56:25.884 | INFO    | Flow run 'phenomenal-albatross' - Beginning flow run 'phenomenal-albatross' for flow 'controle-explicabilite'
+21:56:25.915 | INFO    | Flow run 'phenomenal-albatross' - View at http://127.0.0.1:4200/runs/flow-run/27da0766-f5ac-42eb-93ad-bd3aa0f2f004
+21:56:27.542 | INFO    | Task run 'expliquer-481' - Finished in state Completed()
+21:56:27.547 | INFO    | Task run 'controler-43a' - importances : montant 0.586, freq_24h 0.283, anciennete 0.264, nuit 0.194
+21:56:27.548 | INFO    | Task run 'controler-43a' - explications plausibles : montant en tete (44%)
+21:56:27.549 | INFO    | Task run 'controler-43a' - Finished in state Completed()
+21:56:27.565 | INFO    | Flow run 'phenomenal-albatross' - Finished in state Completed()
+
+PS> python src/flow_xai.py models/model_fuite.pkl data/transactions_fuite.csv
+21:56:31.197 | INFO    | Flow run 'thistle-silkworm' - Beginning flow run 'thistle-silkworm' for flow 'controle-explicabilite'
+21:56:31.202 | INFO    | Flow run 'thistle-silkworm' - View at http://127.0.0.1:4200/runs/flow-run/0f466cf8-9ba8-4c00-b371-ff83828f7cfd
+21:56:32.268 | INFO    | Task run 'expliquer-977' - Finished in state Completed()
+21:56:32.272 | INFO    | Task run 'controler-be4' - importances : statut_enquete 0.754, montant 0.285, nuit 0.056, anciennete 0.046, freq_24h 0.045
+21:56:32.273 | ERROR   | Task run 'controler-be4' - Task run failed with exception: ValueError("variables non autorisees : ['statut_enquete']")
+Traceback (most recent call last):
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1072, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\src\flow_xai.py", line 19, in controler
+    raise ValueError(f'variables non autorisees : {sorted(interdites)}')
+ValueError: variables non autorisees : ['statut_enquete']
+21:56:32.276 | ERROR   | Task run 'controler-be4' - Finished in state Failed("Task run encountered an exception ValueError: variables non autorisees : ['statut_enquete']")
+21:56:32.277 | ERROR   | Flow run 'thistle-silkworm' - Encountered exception during execution: ValueError("variables non autorisees : ['statut_enquete']")
+Traceback (most recent call last):
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1462, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2340, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1484, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\src\flow_xai.py", line 26, in controle
+    controler(expliquer(modele, donnees))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\tasks.py", line 1240, in __call__
+    return run_task(
+        task=self,
+    ...<2 lines>...
+        return_type=return_type,
+    )
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 2046, in run_task
+    return run_task_sync(**kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1780, in run_task_sync
+    return engine.state if return_type == "state" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 636, in result
+    raise self._raised
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1072, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\src\flow_xai.py", line 19, in controler
+    raise ValueError(f'variables non autorisees : {sorted(interdites)}')
+ValueError: variables non autorisees : ['statut_enquete']
+21:56:32.325 | INFO    | Flow run 'thistle-silkworm' - Finished in state Failed("Flow run encountered an exception: ValueError: variables non autorisees : ['statut_enquete']")
+Traceback (most recent call last):
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\src\flow_xai.py", line 28, in <module>
+    controle(*sys.argv[1:])
+    ~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flows.py", line 1908, in __call__
+    return run_flow(
+        flow=self,
+    ...<2 lines>...
+        return_type=return_type,
+    )
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2499, in run_flow
+    ret_val = run_flow_sync(**kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2342, in run_flow_sync
+    return engine.state if return_type == "state" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 872, in result
+    raise self._raised
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1462, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 2340, in run_flow_sync
+    engine.call_flow_fn()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\flow_engine.py", line 1484, in call_flow_fn
+    result = call_with_parameters(self.flow.fn, self.parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\src\flow_xai.py", line 26, in controle
+    controler(expliquer(modele, donnees))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\tasks.py", line 1240, in __call__
+    return run_task(
+        task=self,
+    ...<2 lines>...
+        return_type=return_type,
+    )
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 2046, in run_task
+    return run_task_sync(**kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1780, in run_task_sync
+    return engine.state if return_type == "state" else engine.result()
+                                                       ~~~~~~~~~~~~~^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 636, in result
+    raise self._raised
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1072, in run_context
+    yield self
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1777, in run_task_sync
+    engine.call_task_fn(txn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\task_engine.py", line 1093, in call_task_fn
+    result = call_with_parameters(self.task.fn, parameters)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\.venv\Lib\site-packages\prefect\utilities\callables\__init__.py", line 404, in call_with_parameters
+    return fn(*args, **kwargs)
+  File "C:\Users\PC\Desktop\mlpos\tp-mlops\src\flow_xai.py", line 19, in controler
+    raise ValueError(f'variables non autorisees : {sorted(interdites)}')
+ValueError: variables non autorisees : ['statut_enquete']
+
